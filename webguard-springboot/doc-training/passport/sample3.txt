@@ -1,0 +1,17 @@
+UNITED KINGDOM OF GREAT BRITAIN AND NORTHERN IRELAND
+PASSPORT
+Type: P
+Country Code: GBR
+Surname: SMITH
+Given Names: EMILY JANE
+Nationality: British Citizen
+Date of Birth: 05 SEP 1988
+Place of Birth: LONDON, ENGLAND
+Sex: F
+Date of Issue: 10 JAN 2021
+Date of Expiry: 09 JAN 2031
+Passport No: 123456789
+Personal No: GBR8809054F
+Authority: HM PASSPORT OFFICE
+P<GBRSMIITH<<EMILY<JANE<<<<<<<<<<<<<<<<<<<<
+1234567891GBR8809054F3101096<<<<<<<<<<<<<<<2

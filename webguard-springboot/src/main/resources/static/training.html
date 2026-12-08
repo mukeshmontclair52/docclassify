@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Manager — WebGuard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;
+  --text:#e6edf3;--muted:#8b949e;--accent:#e94560;--success:#2ed573;
+  --warning:#ffa502;--info:#1e90ff;--danger:#ff4757;--purple:#9b59b6;--radius:8px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+
+/* ---- Sidebar ---- */
+.sidebar{width:220px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200}
+.sidebar-brand{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.sidebar-brand .logo{font-size:22px;font-weight:800;color:var(--accent);letter-spacing:1px}
+.sidebar-brand .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.sidebar-nav{flex:1;padding:12px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:all .15s;cursor:pointer;border-left:3px solid transparent}
+.nav-item:hover{background:var(--bg3);color:var(--text);border-left-color:var(--border)}
+.nav-item.active{background:var(--bg3);color:var(--text);border-left-color:var(--accent)}
+.nav-item .nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-divider{height:1px;background:var(--border);margin:8px 0}
+.sidebar-stats{padding:12px 16px}
+.sidebar-stats .label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:6px}
+.sidebar-stat-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.sidebar-stat-row .key{font-size:12px;color:var(--muted)}
+.sidebar-stat-row .val{font-size:13px;font-weight:700;color:var(--text)}
+.sidebar-version{padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+
+/* ---- Main layout ---- */
+.main{margin-left:220px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar h1{font-size:16px;font-weight:600}
+.topbar-right{display:flex;gap:10px;align-items:center}
+.content{padding:24px;flex:1}
+
+/* Two-column */
+.two-col{display:grid;grid-template-columns:60% 40%;gap:24px;align-items:start}
+@media(max-width:1000px){.two-col{grid-template-columns:1fr}}
+
+/* ---- Buttons ---- */
+.btn{padding:9px 18px;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover:not(:disabled){background:#c62a47;transform:translateY(-1px)}
+.btn-success{background:var(--success);color:#0d1117}
+.btn-success:hover:not(:disabled){background:#26b862}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover:not(:disabled){background:#e03e4a}
+.btn-secondary{background:var(--bg2);color:var(--muted);border:1px solid var(--border)}
+.btn-secondary:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn-warning{background:var(--warning);color:#0d1117}
+.btn-warning:hover:not(:disabled){background:#e09500}
+.btn-sm{padding:5px 12px;font-size:12px}
+
+/* ---- Stats row ---- */
+.stats-strip{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.strip-stat{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;display:flex;align-items:center;gap:12px}
+.strip-stat .ss-icon{font-size:24px}
+.strip-stat .ss-val{font-size:22px;font-weight:800;color:var(--text)}
+.strip-stat .ss-label{font-size:12px;color:var(--muted);margin-top:1px}
+.strip-stat.warn-strip{border-color:rgba(255,165,2,.4);background:rgba(255,165,2,.07)}
+.strip-stat.warn-strip .ss-val{color:var(--warning)}
+
+/* ---- Category card ---- */
+.cat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+.cat-header{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;transition:background .15s}
+.cat-header:hover{background:rgba(255,255,255,.03)}
+.cat-name{flex:1;font-size:16px;font-weight:700;color:var(--text)}
+.cat-doc-badge{padding:2px 9px;border-radius:10px;font-size:12px;font-weight:700;background:rgba(30,144,255,.15);color:var(--info);border:1px solid rgba(30,144,255,.3)}
+.quality-badge{padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;margin-left:4px}
+.q-good{background:rgba(46,213,115,.15);color:var(--success);border:1px solid rgba(46,213,115,.3)}
+.q-fair{background:rgba(255,165,2,.15);color:var(--warning);border:1px solid rgba(255,165,2,.3)}
+.q-needs{background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.3)}
+.expand-btn{background:none;border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:3px 10px;font-size:12px;cursor:pointer;transition:all .15s}
+.expand-btn:hover{border-color:var(--accent);color:var(--accent)}
+.cat-body{display:none;padding:16px;border-top:1px solid var(--border)}
+.cat-body.open{display:block}
+
+/* Toggle switch */
+.toggle-switch{position:relative;width:40px;height:22px;display:inline-block;flex-shrink:0}
+.toggle-switch input{display:none}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:11px;cursor:pointer;transition:background .3s}
+.toggle-slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .3s}
+input:checked+.toggle-slider{background:var(--success)}
+input:checked+.toggle-slider:before{transform:translateX(18px)}
+
+/* Word bar chart */
+.word-bar-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.word-bar-row{display:flex;align-items:center;gap:8px}
+.word-bar-label{width:100px;font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.word-bar-outer{flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden}
+.word-bar-inner{height:100%;border-radius:5px;transition:width .4s ease}
+.word-bar-pct{width:40px;text-align:right;font-size:11px;color:var(--muted);flex-shrink:0}
+
+/* Training docs table */
+.mini-table{width:100%;border-collapse:collapse;margin-bottom:12px}
+.mini-table th{padding:7px 10px;text-align:left;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--border)}
+.mini-table td{padding:7px 10px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.mini-table tr:last-child td{border-bottom:none}
+.mini-table tr:hover td{background:rgba(255,255,255,.025)}
+
+/* Upload area */
+.upload-area{border:1px dashed var(--border);border-radius:6px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.upload-area:hover,.upload-area.drag-over{border-color:var(--accent);background:rgba(233,69,96,.05);color:var(--accent)}
+
+/* Right column boxes */
+.action-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.action-box h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.form-input{width:100%;padding:9px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;transition:border-color .2s}
+.form-input:focus{outline:none;border-color:var(--accent)}
+.form-input::placeholder{color:var(--muted)}
+
+/* Tips */
+.tip-list{list-style:none;display:flex;flex-direction:column;gap:9px}
+.tip-list li{font-size:13px;color:var(--muted);padding-left:20px;position:relative;line-height:1.5}
+.tip-list li::before{content:'💡';position:absolute;left:0;font-size:12px}
+
+/* Spinner */
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Toast */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:11px 18px;border-radius:8px;font-size:13px;font-weight:500;animation:slideIn .3s ease;max-width:340px;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+.toast-success{background:rgba(46,213,115,.92);color:#0d1117}
+.toast-error{background:rgba(255,71,87,.92);color:#fff}
+.toast-info{background:rgba(30,144,255,.92);color:#fff}
+@keyframes slideIn{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+
+/* Empty state */
+.empty-state{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">&#x1F6E1; WebGuard</div>
+    <div class="sub">Document Intelligence</div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="/index.html"><span class="nav-icon">&#x1F3E0;</span>Dashboard</a>
+    <a class="nav-item" href="/classify.html"><span class="nav-icon">&#x1F4C4;</span>Classify</a>
+    <a class="nav-item active" href="/training.html"><span class="nav-icon">&#x1F393;</span>Training</a>
+  </nav>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-stats">
+    <div class="label">Live Stats</div>
+    <div class="sidebar-stat-row"><span class="key">Classified</span><span class="val" id="sbTotalClassified">—</span></div>
+    <div class="sidebar-stat-row"><span class="key">Categories</span><span class="val" id="sbTotalCategories">—</span></div>
+    <div class="sidebar-stat-row"><span class="key">Training docs</span><span class="val" id="sbTrainingDocs">—</span></div>
+  </div>
+  <div class="sidebar-version">WebGuard v1.0</div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <h1>&#x1F393; Training Manager</h1>
+    <div class="topbar-right">
+      <a href="/classify.html" class="btn btn-secondary btn-sm">&#x1F4C4; Classify</a>
+      <a href="/index.html" class="btn btn-secondary btn-sm">&#x2190; Dashboard</a>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- Stats strip -->
+    <div class="stats-strip">
+      <div class="strip-stat">
+        <span class="ss-icon">&#x1F4C2;</span>
+        <div><div class="ss-val" id="statTotalCats">—</div><div class="ss-label">Total Categories</div></div>
+      </div>
+      <div class="strip-stat">
+        <span class="ss-icon">&#x1F4C4;</span>
+        <div><div class="ss-val" id="statTotalDocs">—</div><div class="ss-label">Training Documents</div></div>
+      </div>
+      <div class="strip-stat warn-strip" id="lowTrainStrip" style="display:none">
+        <span class="ss-icon">&#x26A0;&#xFE0F;</span>
+        <div><div class="ss-val" id="statLowTrain">0</div><div class="ss-label">Need More Training (&lt;3 docs)</div></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+
+      <!-- LEFT: Category Overview -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <strong style="font-size:14px">Category Overview</strong>
+          <button class="btn btn-secondary btn-sm" onclick="loadCategories()">&#x21BB; Refresh</button>
+        </div>
+        <div id="categoriesContainer">
+          <div class="empty-state">Loading categories...</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Actions -->
+      <div>
+
+        <!-- Create Category -->
+        <div class="action-box">
+          <h3>&#x2795; Create New Category</h3>
+          <div class="form-group">
+            <label>Category Name</label>
+            <input class="form-input" id="newCatName" type="text" placeholder="e.g. Finance, Legal, Medical...">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input class="form-input" id="newCatDesc" type="text" placeholder="Short description (optional)">
+          </div>
+          <button class="btn btn-primary" onclick="createCategory()">Create Category</button>
+        </div>
+
+        <!-- Retrain Controls -->
+        <div class="action-box">
+          <h3>&#x1F504; Retrain Controls</h3>
+          <div style="margin-bottom:14px">
+            <button class="btn btn-warning" id="btnRetrainAll" onclick="retrainAll()">
+              Retrain All Filters
+            </button>
+            <span id="retrainSpinner" style="display:none;margin-left:10px"><span class="spinner"></span></span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:16px">
+            Last retrain: <span id="lastRetrainTime">—</span>
+          </div>
+          <div class="form-group">
+            <label>Retrain Selected Category</label>
+            <div style="display:flex;gap:8px;margin-top:4px">
+              <select class="form-input" id="retrainSelectCat" style="flex:1">
+                <option value="">Select category...</option>
+              </select>
+              <button class="btn btn-secondary" onclick="retrainSelected()">Retrain</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Training Tips -->
+        <div class="action-box">
+          <h3>&#x1F4A1; Training Tips</h3>
+          <ul class="tip-list">
+            <li>Upload at least 5 documents per category for best accuracy.</li>
+            <li>More diverse training docs means better generalization to unseen documents.</li>
+            <li>After uploading new documents, click <strong>Retrain All Filters</strong>.</li>
+            <li>Counter-examples (other categories' documents) are automatically applied during retrain.</li>
+            <li>Short, focused documents often work better than long mixed-content files.</li>
+          </ul>
+        </div>
+
+      </div>
+    </div><!-- .two-col -->
+
+  </div><!-- .content -->
+</div><!-- .main -->
+
+<div id="toast-container"></div>
+
+<script>
+// ===================== Utils =====================
+function showToast(msg,type='info'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');t.className=`toast toast-${type}`;t.textContent=msg;c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300)},3200);
+}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtDate(dt){if(!dt)return'—';const d=new Date(dt.endsWith('Z')?dt:dt+'Z');return d.toLocaleString();}
+
+// ===================== State =====================
+let allCategories=[];
+let expandedCat=null;
+let catUploadFiles={};  // categoryName -> File
+
+// ===================== Load Stats + Categories =====================
+async function loadAll(){
+  await loadSidebarStats();
+  await loadCategories();
+}
+
+async function loadSidebarStats(){
+  try{
+    const data=await fetch('/api/documents/stats').then(r=>r.json());
+    document.getElementById('sbTotalClassified').textContent=data.totalClassified??'—';
+    document.getElementById('sbTotalCategories').textContent=data.totalCategories??'—';
+    const cats=data.categories||[];
+    const trainTotal=cats.reduce((a,c)=>a+(c.trainingDocCount||0),0);
+    document.getElementById('sbTrainingDocs').textContent=trainTotal;
+  }catch(e){}
+}
+
+async function loadCategories(){
+  try{
+    allCategories=await fetch('/api/documents/categories').then(r=>r.json());
+    renderCategoryStats();
+    renderCategoryCards();
+    populateCategorySelects();
+  }catch(e){
+    document.getElementById('categoriesContainer').innerHTML='<div class="empty-state">Failed to load categories.</div>';
+  }
+}
+
+function renderCategoryStats(){
+  const total=allCategories.length;
+  const totalDocs=allCategories.reduce((a,c)=>a+(c.trainingDocCount||0),0);
+  const lowCount=allCategories.filter(c=>(c.trainingDocCount||0)<3).length;
+  document.getElementById('statTotalCats').textContent=total;
+  document.getElementById('statTotalDocs').textContent=totalDocs;
+  document.getElementById('statLowTrain').textContent=lowCount;
+  const strip=document.getElementById('lowTrainStrip');
+  strip.style.display=lowCount>0?'':'none';
+}
+
+function qualityBadge(n){
+  if(n>=5)return`<span class="quality-badge q-good">Good (${n} docs)</span>`;
+  if(n>=3)return`<span class="quality-badge q-fair">Fair (${n} docs)</span>`;
+  return`<span class="quality-badge q-needs">Needs Training (${n} docs)</span>`;
+}
+
+function renderCategoryCards(){
+  const container=document.getElementById('categoriesContainer');
+  if(allCategories.length===0){
+    container.innerHTML='<div class="empty-state">No categories yet. Create one using the form on the right.</div>';
+    return;
+  }
+  container.innerHTML=allCategories.map(cat=>{
+    const n=cat.trainingDocCount||0;
+    const isOpen=expandedCat===cat.id;
+    return `<div class="cat-card" id="catcard-${cat.id}">
+      <div class="cat-header" onclick="toggleCatCard(${cat.id})">
+        <span class="cat-name">${esc(cat.name)}</span>
+        <span class="cat-doc-badge">${n} docs</span>
+        ${qualityBadge(n)}
+        <label class="toggle-switch" onclick="event.stopPropagation()" title="${cat.active?'Active':'Inactive'}">
+          <input type="checkbox" ${cat.active?'checked':''} onchange="toggleCatActive(${cat.id},this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+        <button class="expand-btn">${isOpen?'&#x25B2; Collapse':'&#x25BC; Expand'}</button>
+      </div>
+      <div class="cat-body ${isOpen?'open':''}" id="catbody-${cat.id}">
+        <div id="catbody-inner-${cat.id}">Loading...</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // If a card was open before re-render, reload its content
+  if(expandedCat!==null){
+    const cat=allCategories.find(c=>c.id===expandedCat);
+    if(cat)loadCatCardContent(cat);
+  }
+}
+
+async function toggleCatCard(catId){
+  const body=document.getElementById('catbody-'+catId);
+  const btn=document.querySelector(`#catcard-${catId} .expand-btn`);
+  if(expandedCat===catId){
+    body.classList.remove('open');
+    btn.innerHTML='&#x25BC; Expand';
+    expandedCat=null;
+  }else{
+    // Close previous
+    if(expandedCat!==null){
+      const prevBody=document.getElementById('catbody-'+expandedCat);
+      const prevBtn=document.querySelector(`#catcard-${expandedCat} .expand-btn`);
+      if(prevBody)prevBody.classList.remove('open');
+      if(prevBtn)prevBtn.innerHTML='&#x25BC; Expand';
+    }
+    expandedCat=catId;
+    body.classList.add('open');
+    btn.innerHTML='&#x25B2; Collapse';
+    const cat=allCategories.find(c=>c.id===catId);
+    if(cat)await loadCatCardContent(cat);
+  }
+}
+
+async function loadCatCardContent(cat){
+  const inner=document.getElementById('catbody-inner-'+cat.id);
+  inner.innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px 0">Loading...</div>';
+  try{
+    const [statsRes, docsRes]=await Promise.all([
+      fetch(`/api/documents/categories/${cat.id}/stats`).then(r=>r.json()),
+      fetch(`/api/documents/training/${encodeURIComponent(cat.name)}`).then(r=>r.json())
+    ]);
+
+    // Top words bar chart
+    const topWords=statsRes.topWords||[];
+    let wordsHtml='';
+    if(topWords.length>0){
+      const maxP=topWords[0].pSpam||1;
+      wordsHtml=`<div style="margin-bottom:16px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;margin-bottom:8px">Top Category Words (pSpam)</div>
+        <div class="word-bar-list">
+          ${topWords.map(w=>{
+            const pct=Math.round(w.pSpam*100);
+            const barW=maxP>0?Math.round((w.pSpam/maxP)*100):0;
+            let barColor='var(--success)';
+            if(w.pSpam<0.6)barColor='var(--warning)';
+            if(w.pSpam<0.5)barColor='var(--danger)';
+            return`<div class="word-bar-row">
+              <span class="word-bar-label" title="${esc(w.word)}">${esc(w.word)}</span>
+              <div class="word-bar-outer"><div class="word-bar-inner" style="width:${barW}%;background:${barColor}"></div></div>
+              <span class="word-bar-pct">${pct}%</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }else{
+      wordsHtml=`<div style="font-size:12px;color:var(--muted);margin-bottom:14px">No word data yet — retrain filters after uploading documents.</div>`;
+    }
+
+    // Training docs table
+    let docsHtml='';
+    if(docsRes.length>0){
+      docsHtml=`<div style="margin-bottom:14px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;margin-bottom:8px">Training Documents (${docsRes.length})</div>
+        <table class="mini-table">
+          <thead><tr><th>Filename</th><th>Uploaded</th><th>Delete</th></tr></thead>
+          <tbody>
+            ${docsRes.map(d=>`<tr>
+              <td>${esc(d.filename)}</td>
+              <td style="color:var(--muted)">${fmtDate(d.uploadedAt)}</td>
+              <td><button class="btn btn-danger btn-sm" onclick="deleteTrainingDoc(${d.id},${cat.id})">&#x1F5D1;</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    }else{
+      docsHtml=`<div style="font-size:12px;color:var(--muted);margin-bottom:14px">No training documents uploaded yet.</div>`;
+    }
+
+    // Upload area
+    const uploadAreaId=`uparea-${cat.id}`;
+    const uploadInputId=`upinput-${cat.id}`;
+    const uploadAreaHtml=`<div style="margin-bottom:14px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;margin-bottom:8px">Upload Training Document</div>
+      <div class="upload-area" id="${uploadAreaId}" onclick="document.getElementById('${uploadInputId}').click()">
+        Drop a file here or <strong>click to browse</strong>
+      </div>
+      <input type="file" id="${uploadInputId}" style="display:none" accept="*/*">
+      <div id="upfile-${cat.id}" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+      <button class="btn btn-success btn-sm" id="upbtn-${cat.id}" onclick="uploadTrainingDoc(${cat.id},'${esc(cat.name)}')" disabled>&#x2191; Upload</button>
+      <span id="upspinner-${cat.id}" style="display:none;margin-left:8px"><span class="spinner"></span></span>
+    </div>`;
+
+    // Delete category
+    const deleteCatHtml=`<div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
+      <button class="btn btn-danger btn-sm" onclick="deleteCategory(${cat.id},'${esc(cat.name)}')">&#x1F5D1; Delete Category</button>
+      <span style="font-size:11px;color:var(--muted);margin-left:8px">This will remove all training documents for this category.</span>
+    </div>`;
+
+    inner.innerHTML=wordsHtml+docsHtml+uploadAreaHtml+deleteCatHtml;
+
+    // Wire up drag/drop and input for upload
+    const uploadArea=document.getElementById(uploadAreaId);
+    const uploadInput=document.getElementById(uploadInputId);
+    uploadArea.addEventListener('dragover',e=>{e.preventDefault();uploadArea.classList.add('drag-over');});
+    uploadArea.addEventListener('dragleave',()=>uploadArea.classList.remove('drag-over'));
+    uploadArea.addEventListener('drop',e=>{
+      e.preventDefault();uploadArea.classList.remove('drag-over');
+      const f=e.dataTransfer.files[0];if(f)setUploadFile(cat.id,f);
+    });
+    uploadInput.addEventListener('change',()=>{if(uploadInput.files[0])setUploadFile(cat.id,uploadInput.files[0]);uploadInput.value='';});
+
+  }catch(e){
+    inner.innerHTML=`<div style="color:var(--danger);font-size:13px">Failed to load category details: ${esc(e.message)}</div>`;
+  }
+}
+
+function setUploadFile(catId, file){
+  catUploadFiles[catId]=file;
+  const label=document.getElementById('upfile-'+catId);
+  if(label)label.textContent='Selected: '+file.name+' ('+fmtSize(file.size)+')';
+  const btn=document.getElementById('upbtn-'+catId);
+  if(btn)btn.disabled=false;
+}
+function fmtSize(b){if(b<1024)return b+'B';if(b<1048576)return(b/1024).toFixed(1)+'KB';return(b/1048576).toFixed(1)+'MB';}
+
+async function uploadTrainingDoc(catId, catName){
+  const file=catUploadFiles[catId];
+  if(!file){showToast('No file selected','error');return;}
+  const btn=document.getElementById('upbtn-'+catId);
+  const spinner=document.getElementById('upspinner-'+catId);
+  btn.disabled=true;
+  if(spinner)spinner.style.display='';
+  try{
+    const fd=new FormData();fd.append('file',file);
+    const res=await fetch(`/api/documents/train/${encodeURIComponent(catName)}`,{method:'POST',body:fd});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Upload failed');
+    showToast('Uploaded: '+file.name,'success');
+    delete catUploadFiles[catId];
+    await loadCategories();
+  }catch(e){showToast('Upload failed: '+e.message,'error');btn.disabled=false;}
+  if(spinner)spinner.style.display='none';
+}
+
+async function deleteTrainingDoc(docId, catId){
+  if(!confirm('Delete this training document?'))return;
+  try{
+    const res=await fetch(`/api/documents/training/${docId}`,{method:'DELETE'});
+    if(!res.ok)throw new Error();
+    showToast('Training document deleted','success');
+    await loadCategories();
+  }catch(e){showToast('Failed to delete','error');}
+}
+
+async function toggleCatActive(catId, active){
+  // No dedicated toggle endpoint; show info
+  showToast('Category active state displayed only — retrain to apply changes.','info');
+}
+
+// ===================== Create Category =====================
+async function createCategory(){
+  const name=document.getElementById('newCatName').value.trim();
+  const desc=document.getElementById('newCatDesc').value.trim();
+  if(!name){showToast('Category name is required','error');return;}
+  try{
+    const res=await fetch('/api/documents/categories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,description:desc})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Create failed');
+    showToast('Category created: '+name,'success');
+    document.getElementById('newCatName').value='';
+    document.getElementById('newCatDesc').value='';
+    await loadCategories();
+  }catch(e){showToast('Error: '+e.message,'error');}
+}
+
+// ===================== Delete Category =====================
+async function deleteCategory(catId, catName){
+  if(!confirm(`Delete category "${catName}" and all its training documents? This cannot be undone.`))return;
+  try{
+    const res=await fetch(`/api/documents/categories/${catId}`,{method:'DELETE'});
+    if(!res.ok)throw new Error();
+    showToast('Category deleted','success');
+    if(expandedCat===catId)expandedCat=null;
+    await loadCategories();
+  }catch(e){showToast('Failed to delete category','error');}
+}
+
+// ===================== Retrain =====================
+async function retrainAll(){
+  document.getElementById('btnRetrainAll').disabled=true;
+  document.getElementById('retrainSpinner').style.display='';
+  try{
+    const res=await fetch('/api/documents/retrain',{method:'POST'});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Retrain failed');
+    const now=new Date().toLocaleString();
+    document.getElementById('lastRetrainTime').textContent=now;
+    showToast('All filters retrained successfully','success');
+    await loadCategories();
+  }catch(e){showToast('Retrain failed: '+e.message,'error');}
+  document.getElementById('btnRetrainAll').disabled=false;
+  document.getElementById('retrainSpinner').style.display='none';
+}
+
+async function retrainSelected(){
+  const catName=document.getElementById('retrainSelectCat').value;
+  if(!catName){showToast('Select a category first','error');return;}
+  // Backend only has retrain-all; call retrain all and inform user
+  showToast('Retraining all filters (retrain is global)...','info');
+  await retrainAll();
+}
+
+// ===================== Populate selects =====================
+function populateCategorySelects(){
+  const sel=document.getElementById('retrainSelectCat');
+  const currentVal=sel.value;
+  while(sel.options.length>1)sel.remove(1);
+  allCategories.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});
+  if(currentVal)sel.value=currentVal;
+}
+
+// ===================== Init =====================
+loadAll();
+</script>
+</body>
+</html>

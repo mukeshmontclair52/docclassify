@@ -1,0 +1,35 @@
+FEDERAL INCOME TAX RETURN 1040-SR Senior Tax Return
+Tax Year 2023
+Single Filer
+Taxpayer: William Brown
+Social Security Number: XXX-XX-2211
+Address: 55 Pine Road Sarasota FL 34230
+Income Sources:
+  Social Security Benefits: $24,000
+  Pension Distribution: $38,000
+  IRA Distribution: $15,000
+  Interest from Bank Accounts: $850
+  Dividends from Investments: $3,200
+  Capital Gain from Stock Sale: $7,500
+Total Gross Income: $88,550
+Adjustments:
+  IRA Deduction: $0
+  Student Loan Interest: $0
+  Alimony Paid: $0
+Adjusted Gross Income AGI: $88,550
+Itemized Deductions:
+  Mortgage Interest: $12,000
+  State and Local Taxes SALT: $10,000
+  Charitable Contributions: $3,500
+  Medical Expenses Excess: $2,200
+Total Itemized Deductions: $27,700
+Taxable Income: $60,850
+Regular Tax: $8,950
+Alternative Minimum Tax: $0
+Net Investment Income Tax: $0
+Total Tax Liability: $8,950
+Tax Payments:
+  Estimated Tax Payments: $9,500
+  Tax Withholding: $500
+Overpayment: $1,050
+Refund: $1,050

@@ -1,0 +1,17 @@
+W-2 Wage and Tax Statement
+Employee's social security number: XXX-XX-1234
+Employer identification number: XX-XXXXXXX
+Employer name address and ZIP: ABC Corporation 123 Business Ave New York NY 10001
+Employee name address and ZIP: John Doe 456 Main Street Anytown NY 10002
+Box 1 Wages tips other compensation: 75000.00
+Box 2 Federal income tax withheld: 15000.00
+Box 3 Social security wages: 75000.00
+Box 4 Social security tax withheld: 4650.00
+Box 5 Medicare wages and tips: 75000.00
+Box 6 Medicare tax withheld: 1087.50
+Box 12 Code DD Health insurance: 3600.00
+Box 13 Statutory employee: No
+Box 14 Other State disability insurance: 500.00
+Box 15 State NY
+Box 16 State wages tips: 75000.00
+Box 17 State income tax: 6000.00

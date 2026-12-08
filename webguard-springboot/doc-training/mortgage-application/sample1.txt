@@ -1,0 +1,37 @@
+RESIDENTIAL MORTGAGE LOAN APPLICATION
+Application Date: January 15, 2024
+Loan Amount: $450,000
+Loan Purpose: Purchase
+Property Type: Single Family Residence
+Property Address: 456 Oak Street, Springfield, IL 62701
+Appraised Value: $500,000
+Loan-to-Value Ratio: 90%
+Down Payment: $50,000
+
+Borrower Information:
+Name: Robert Johnson
+SSN: XXX-XX-1234
+Annual Income: $150,000
+Employment: Software Engineer, Tech Corp (8 years)
+Co-Borrower: N/A
+
+Loan Terms:
+Interest Rate: 6.75% Fixed Rate
+Loan Term: 30 years
+Monthly Payment: $2,919.00
+Escrow: Yes (taxes + insurance)
+Deed of Trust: Yes
+
+Required Insurance:
+Title Insurance: Required
+Homeowners Insurance: $1,200/year
+Property Tax: $6,000/year
+Private Mortgage Insurance (PMI): Required (LTV > 80%)
+
+Additional Information:
+Credit Score: 740
+Debt-to-Income Ratio: 28%
+Assets: $80,000 savings, $200,000 retirement accounts
+Liabilities: Car loan $450/month, Credit card $200/month
+
+By signing this mortgage application, borrower certifies all information is accurate.

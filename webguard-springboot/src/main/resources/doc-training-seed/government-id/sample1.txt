@@ -1,0 +1,18 @@
+DRIVER LICENSE
+State of New York
+License Number: 123456789
+Class: D
+Name: JOHN MICHAEL DOE
+Address: 123 Main Street Anytown NY 10001
+Date of Birth: 01/15/1985
+Issue Date: 03/20/2022
+Expiry Date: 01/15/2027
+Sex: M
+Height: 5-11
+Eye Color: BRN
+Hair Color: BLK
+Weight: 175 lbs
+Restrictions: None
+Endorsements: None
+Vehicle Class: D — Non-Commercial
+This driver license is an official government identity card issued by the State of New York.

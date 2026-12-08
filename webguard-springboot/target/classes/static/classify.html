@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classify Documents — WebGuard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;
+  --text:#e6edf3;--muted:#8b949e;--accent:#e94560;--success:#2ed573;
+  --warning:#ffa502;--info:#1e90ff;--danger:#ff4757;--purple:#9b59b6;
+  --teal:#00cec9;--orange:#fd7e14;--pink:#e91e63;--radius:8px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+
+/* ---- Sidebar ---- */
+.sidebar{width:220px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200}
+.sidebar-brand{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.sidebar-brand .logo{font-size:22px;font-weight:800;color:var(--accent);letter-spacing:1px}
+.sidebar-brand .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.sidebar-nav{flex:1;padding:12px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:all .15s;cursor:pointer;border-left:3px solid transparent}
+.nav-item:hover{background:var(--bg3);color:var(--text);border-left-color:var(--border)}
+.nav-item.active{background:var(--bg3);color:var(--text);border-left-color:var(--accent)}
+.nav-item .nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-divider{height:1px;background:var(--border);margin:8px 0}
+.sidebar-stats{padding:12px 16px}
+.sidebar-stats .label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:6px}
+.sidebar-stat-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.sidebar-stat-row .key{font-size:12px;color:var(--muted)}
+.sidebar-stat-row .val{font-size:13px;font-weight:700;color:var(--text)}
+.sidebar-version{padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+
+/* ---- Main layout ---- */
+.main{margin-left:220px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar h1{font-size:16px;font-weight:600;color:var(--text)}
+.topbar-right{display:flex;gap:10px;align-items:center}
+.content{padding:24px;flex:1}
+
+/* ---- Tabs ---- */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:24px}
+.tab-btn{padding:10px 20px;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;margin-bottom:-1px}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ---- Buttons ---- */
+.btn{padding:9px 18px;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover:not(:disabled){background:#c62a47;transform:translateY(-1px)}
+.btn-success{background:var(--success);color:#0d1117}
+.btn-success:hover:not(:disabled){background:#26b862}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover:not(:disabled){background:#e03e4a}
+.btn-secondary{background:var(--bg2);color:var(--muted);border:1px solid var(--border)}
+.btn-secondary:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-info{background:var(--info);color:#fff}
+.btn-info:hover:not(:disabled){background:#1a7edb}
+.btn-warning{background:var(--warning);color:#0d1117}
+.btn-warning:hover:not(:disabled){background:#e69500}
+
+/* ---- Drop zone ---- */
+.drop-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:48px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3)}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(233,69,96,.06)}
+.drop-zone .dz-icon{font-size:40px;margin-bottom:12px;opacity:.6}
+.drop-zone p{color:var(--muted);font-size:14px}
+.drop-zone p span{color:var(--accent);font-weight:600}
+.file-info{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);margin-top:12px}
+.file-info .fi-name{flex:1;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-type-badge{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;background:rgba(30,144,255,.18);color:var(--info);border:1px solid rgba(30,144,255,.3)}
+.file-size{font-size:12px;color:var(--muted)}
+
+/* ---- Result panels ---- */
+.result-panels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:1100px){.result-panels{grid-template-columns:1fr 1fr;}}
+@media(max-width:700px){.result-panels{grid-template-columns:1fr;}}
+.panel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.panel h3{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+
+/* Verdict */
+.verdict-cat{font-size:26px;font-weight:800;color:var(--text);margin-bottom:8px;word-break:break-word;text-transform:capitalize}
+.conf-bar-wrap{height:10px;background:var(--border);border-radius:5px;overflow:hidden;margin:8px 0}
+.conf-bar{height:100%;border-radius:5px;transition:width .6s ease}
+.conf-label{font-size:13px;color:var(--muted)}
+.conf-pct{font-size:28px;font-weight:800;color:var(--success)}
+.low-conf-warn{margin-top:10px;padding:8px 12px;background:rgba(255,165,2,.12);border:1px solid rgba(255,165,2,.3);border-radius:6px;font-size:12px;color:var(--warning)}
+.conf-level-row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.conf-level-pill{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.clp-high{background:rgba(46,213,115,.2);color:var(--success);border:1px solid rgba(46,213,115,.4)}
+.clp-medium{background:rgba(255,165,2,.2);color:var(--warning);border:1px solid rgba(255,165,2,.4)}
+.clp-low{background:rgba(255,71,87,.2);color:var(--danger);border:1px solid rgba(255,71,87,.4)}
+.entropy-label{font-size:11px;color:var(--muted)}
+
+/* Score bars */
+.score-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.score-label{width:120px;font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.score-bar-outer{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.score-bar-inner{height:100%;border-radius:4px;background:var(--accent);transition:width .5s ease}
+.score-pct{width:38px;text-align:right;font-size:11px;color:var(--muted);flex-shrink:0}
+
+/* Word cards */
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;max-height:300px;overflow-y:auto}
+.word-card{background:var(--bg2);border-radius:6px;padding:8px;border:1px solid var(--border);text-align:center}
+.word-card .wc-word{font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.word-card .wc-bar{height:4px;border-radius:2px;margin:4px 0;transition:width .5s ease}
+.word-card .wc-pct{font-size:10px;color:var(--muted)}
+.word-card .wc-badge{font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700}
+.wc-pos{background:rgba(46,213,115,.15);color:var(--success);border:1px solid rgba(46,213,115,.3)}
+.wc-neg{background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.3)}
+.wc-bar-pos{background:var(--success)}
+.wc-bar-neg{background:var(--danger)}
+
+/* Snippet */
+.snippet-toggle{background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;margin-top:16px;width:100%;text-align:left;transition:all .15s}
+.snippet-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.snippet-box{margin-top:8px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:14px;font-size:13px;line-height:1.6;color:var(--muted);max-height:220px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.snippet-box mark{background:rgba(255,214,0,.25);color:var(--warning);border-radius:2px;padding:0 1px}
+
+/* ---- Classification Evidence Panel ---- */
+.evidence-panel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-top:16px}
+.evidence-panel>h3{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:14px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Method badge */
+.method-badge{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.method-pattern{background:rgba(30,144,255,.2);color:var(--info);border:1px solid rgba(30,144,255,.4)}
+.method-ner{background:rgba(0,206,201,.2);color:var(--teal);border:1px solid rgba(0,206,201,.4)}
+.method-phrase{background:rgba(155,89,182,.2);color:var(--purple);border:1px solid rgba(155,89,182,.4)}
+.method-tfidf{background:rgba(253,126,20,.2);color:var(--orange);border:1px solid rgba(253,126,20,.4)}
+.method-structure{background:rgba(233,30,99,.2);color:var(--pink);border:1px solid rgba(233,30,99,.4)}
+.method-ensemble{background:rgba(46,213,115,.2);color:var(--success);border:1px solid rgba(46,213,115,.4)}
+
+/* Collapsible sections */
+.evidence-collapsible{margin-bottom:10px;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.evidence-collapsible-header{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:var(--bg2);cursor:pointer;font-size:13px;font-weight:600;color:var(--text);user-select:none}
+.evidence-collapsible-header:hover{background:rgba(255,255,255,.03)}
+.evidence-collapsible-header .ec-toggle{font-size:11px;color:var(--muted);transition:transform .2s}
+.evidence-collapsible-header.open .ec-toggle{transform:rotate(180deg)}
+.evidence-collapsible-body{display:none;padding:12px 14px;background:var(--bg3)}
+.evidence-collapsible-body.open{display:block}
+.ec-count-badge{padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700;background:var(--bg3);color:var(--muted);border:1px solid var(--border);margin-left:6px}
+
+/* Signal table */
+.signal-table{width:100%;border-collapse:collapse;font-size:12px}
+.signal-table th{padding:6px 10px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.signal-table td{padding:7px 10px;border-bottom:1px solid rgba(48,54,61,.5);vertical-align:middle}
+.signal-table tr:last-child td{border-bottom:none}
+.signal-table tr:hover td{background:rgba(255,255,255,.02)}
+.signal-code{font-family:monospace;font-size:11px;background:var(--bg2);padding:2px 6px;border-radius:4px;color:var(--info);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+.strength-bar-wrap{display:flex;align-items:center;gap:6px}
+.strength-bar-bg{width:70px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;flex-shrink:0}
+.strength-bar-fill{height:100%;border-radius:3px;background:var(--info);transition:width .4s ease}
+.strength-label{font-size:11px;color:var(--muted);width:28px;text-align:right;flex-shrink:0}
+
+/* NER entities */
+.ner-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ner-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:10px}
+.ner-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.ner-value{font-family:monospace;font-size:12px;color:var(--text);word-break:break-all}
+.ner-iban{color:var(--teal)}.ner-mrz{color:var(--info)}.ner-passport{color:var(--purple)}
+.ner-tax{color:var(--warning)}.ner-ssn{color:var(--danger)}.ner-currency{color:var(--success)}
+.ner-account{color:var(--orange)}.ner-other{color:var(--muted)}
+
+/* Structure features */
+.structure-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.struct-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:10px}
+.struct-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.struct-bar-wrap{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:4px 0}
+.struct-bar{height:100%;border-radius:3px;transition:width .5s ease}
+.struct-value{font-size:13px;font-weight:700;color:var(--text)}
+
+/* Phrase chips */
+.phrase-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+.phrase-chip{padding:3px 10px;background:rgba(155,89,182,.15);color:var(--purple);border:1px solid rgba(155,89,182,.3);border-radius:12px;font-size:11px;font-weight:600}
+
+/* 8-layer breakdown */
+.layer-breakdown-table{width:100%;border-collapse:collapse;font-size:12px}
+.layer-breakdown-table th{padding:6px 10px;text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border);white-space:nowrap}
+.layer-breakdown-table td{padding:6px 10px;border-bottom:1px solid rgba(48,54,61,.4);vertical-align:middle}
+.layer-breakdown-table tr:last-child td{border-bottom:none}
+.layer-breakdown-table tr:hover td{background:rgba(255,255,255,.02)}
+.layer-breakdown-table .cat-cell{font-size:12px;font-weight:600;white-space:nowrap}
+.layer-breakdown-table .cat-cell.winner{color:var(--accent)}
+.lbar{display:inline-block;height:5px;border-radius:3px;vertical-align:middle;min-width:1px;transition:width .5s ease}
+.lbar-pattern{background:var(--info)}
+.lbar-ner{background:var(--teal)}
+.lbar-structure{background:var(--pink)}
+.lbar-phrase{background:var(--purple)}
+.lbar-tfidf{background:var(--orange)}
+.lbar-cosine{background:var(--warning)}
+.lbar-cooccur{background:var(--success)}
+.lbar-bayesian{background:var(--muted)}
+.lbar-laya{background:#9b59b6}
+.mini-pct{font-size:10px;color:var(--muted);display:inline-block;width:26px;text-align:right;vertical-align:middle;margin-left:2px}
+
+/* Fusion vs calibrated toggle */
+.score-toggle-row{display:flex;gap:8px;margin-bottom:12px}
+.score-toggle-btn{padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--bg2);color:var(--muted);transition:all .15s}
+.score-toggle-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Correction widget */
+.correction-widget{margin-top:12px;padding:10px 12px;background:rgba(30,144,255,.08);border:1px solid rgba(30,144,255,.25);border-radius:6px}
+.correction-widget .cw-label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.correction-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.correction-row select{flex:1;min-width:140px;padding:5px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px}
+.correction-row select:focus{outline:none;border-color:var(--info)}
+
+/* Batch */
+.batch-queue{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.batch-item{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:6px}
+.batch-item .bi-name{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.batch-item .bi-remove{background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;padding:0 4px;line-height:1}
+.batch-results-table{width:100%;border-collapse:collapse;margin-top:16px}
+.batch-results-table th{padding:9px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border)}
+.batch-results-table td{padding:9px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:top}
+.batch-results-table tr:last-child td{border-bottom:none}
+.batch-results-table tr:hover td{background:rgba(255,255,255,.025)}
+.batch-detail-row td{background:var(--bg2);padding:12px 14px}
+
+/* History */
+.history-section{margin-top:36px}
+.history-section h2{font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filter-bar input,.filter-bar select{padding:7px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px}
+.filter-bar input:focus,.filter-bar select:focus{outline:none;border-color:var(--accent)}
+.filter-bar input::placeholder{color:var(--muted)}
+.filter-bar select option{background:var(--bg3)}
+.conf-slider-wrap{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.conf-slider-wrap input[type=range]{width:90px;accent-color:var(--accent)}
+.history-table-wrap{overflow-x:auto}
+.history-table{width:100%;border-collapse:collapse}
+.history-table th{padding:9px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;background:var(--bg3);border-bottom:1px solid var(--border);position:sticky;top:0}
+.history-table td{padding:9px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+.history-table tr:last-child td{border-bottom:none}
+.history-table tr.data-row:hover td{background:rgba(255,255,255,.025);cursor:pointer}
+.history-table tr.detail-row td{background:var(--bg2);padding:10px 14px}
+.conf-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.conf-high{background:rgba(46,213,115,.15);color:var(--success);border:1px solid rgba(46,213,115,.3)}
+.conf-mid{background:rgba(255,165,2,.15);color:var(--warning);border:1px solid rgba(255,165,2,.3)}
+.conf-low{background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.3)}
+.pagination{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--muted)}
+.pagination button{padding:5px 14px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;font-size:13px}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+.pagination button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+
+/* Misc */
+.badge{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.badge-success{background:rgba(46,213,115,.15);color:var(--success);border:1px solid rgba(46,213,115,.3)}
+.badge-danger{background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.3)}
+.badge-info{background:rgba(30,144,255,.15);color:var(--info);border:1px solid rgba(30,144,255,.3)}
+.badge-warning{background:rgba(255,165,2,.15);color:var(--warning);border:1px solid rgba(255,165,2,.3)}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:11px 18px;border-radius:8px;font-size:13px;font-weight:500;animation:slideIn .3s ease;max-width:340px;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+.toast-success{background:rgba(46,213,115,.92);color:#0d1117}
+.toast-error{background:rgba(255,71,87,.92);color:#fff}
+.toast-info{background:rgba(30,144,255,.92);color:#fff}
+@keyframes slideIn{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+.empty-state{padding:32px;text-align:center;color:var(--muted);font-size:14px}
+.empty-state .es-icon{font-size:36px;margin-bottom:10px;opacity:.4}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* Layer legend */
+.layer-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ---- Multi-doc tab ---- */
+.multi-upload-area{margin-bottom:20px}
+.page-timeline{display:flex;flex-wrap:wrap;gap:4px;margin:16px 0;padding:16px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius)}
+.page-block{width:36px;height:48px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;cursor:pointer;border:2px solid transparent;transition:all .15s;position:relative}
+.page-block:hover{transform:scale(1.15);z-index:10;border-color:#fff}
+.page-block.selected{border-color:#fff;transform:scale(1.15);z-index:10}
+.page-block .pb-num{font-size:9px;opacity:.85}
+.page-block .pb-icon{font-size:14px;line-height:1}
+.page-block-scanned{background:#444;color:#888}
+.segment-group{margin-bottom:16px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.segment-header{padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.segment-header:hover{background:rgba(255,255,255,.03)}
+.segment-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.segment-title{font-size:15px;font-weight:700;flex:1;text-transform:capitalize}
+.segment-pages-label{font-size:12px;color:var(--muted)}
+.segment-body{display:none;padding:14px 18px;background:var(--bg3)}
+.segment-body.open{display:block}
+.seg-toggle{font-size:11px;color:var(--muted);transition:transform .2s}
+.seg-toggle.open{transform:rotate(180deg)}
+.page-detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.page-detail-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:10px}
+.pdc-num{font-size:10px;color:var(--muted);margin-bottom:4px}
+.pdc-cat{font-size:12px;font-weight:700;margin-bottom:4px;text-transform:capitalize}
+.pdc-conf{font-size:11px;color:var(--muted)}
+.summary-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.summary-pill{padding:6px 14px;border-radius:12px;font-size:12px;font-weight:600;background:var(--bg3);border:1px solid var(--border)}
+.cat-count-bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cat-count-label{width:140px;font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.cat-count-bar-outer{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.cat-count-bar-inner{height:100%;border-radius:4px;transition:width .5s ease}
+.cat-count-pct{width:30px;font-size:11px;color:var(--muted);text-align:right}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">&#x1F6E1; WebGuard</div>
+    <div class="sub">Document Intelligence</div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="/index.html"><span class="nav-icon">&#x1F3E0;</span>Dashboard</a>
+    <a class="nav-item active" href="/classify.html"><span class="nav-icon">&#x1F4C4;</span>Classify</a>
+    <a class="nav-item" href="/training.html"><span class="nav-icon">&#x1F393;</span>Training</a>
+  </nav>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-stats">
+    <div class="label">Live Stats</div>
+    <div class="sidebar-stat-row"><span class="key">Classified</span><span class="val" id="sbTotalClassified">—</span></div>
+    <div class="sidebar-stat-row"><span class="key">Categories</span><span class="val" id="sbTotalCategories">—</span></div>
+    <div class="sidebar-stat-row"><span class="key">Training docs</span><span class="val" id="sbTrainingDocs">—</span></div>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-stats">
+    <div class="label">Engine</div>
+    <div class="sidebar-stat-row"><span class="key">Mode</span><span class="val" style="color:var(--teal);font-size:11px">8-Layer JEV</span></div>
+    <div class="sidebar-stat-row"><span class="key">Layers</span><span class="val">8</span></div>
+    <div class="sidebar-stat-row"><span class="key">Parallel</span><span class="val" style="color:var(--success)">Yes</span></div>
+  </div>
+  <div class="sidebar-version">WebGuard v2.0 · JEV Engine</div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <h1>&#x1F4C4; Document Classifier <span style="font-size:11px;font-weight:400;color:var(--muted);margin-left:8px">8-Layer JEV-style Engine</span></h1>
+    <div class="topbar-right">
+      <a href="/index.html" class="btn btn-secondary btn-sm">&#x2190; Dashboard</a>
+    </div>
+  </div>
+  <div class="content">
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('single',this)">Single File</button>
+      <button class="tab-btn" onclick="switchTab('multi',this)">Multi-Doc PDF</button>
+      <button class="tab-btn" onclick="switchTab('batch',this)">Batch</button>
+    </div>
+
+    <!-- Single File Tab -->
+    <div id="tab-single" class="tab-panel active">
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <div class="dz-icon">&#x1F4C2;</div>
+        <p>Drag &amp; drop a document here, or <span>click to browse</span></p>
+        <p style="font-size:12px;margin-top:6px">Supports TXT, PDF, DOCX, HTML and more</p>
+      </div>
+      <input type="file" id="fileInput" style="display:none" accept="*/*">
+
+      <div id="fileInfoSingle" style="display:none" class="file-info">
+        <span id="fiTypeBadge" class="file-type-badge">TXT</span>
+        <span id="fiName" class="fi-name">filename.txt</span>
+        <span id="fiSize" class="file-size">0 KB</span>
+        <button class="btn btn-secondary btn-sm" onclick="clearSingleFile()">&#x2715; Clear</button>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button class="btn btn-primary" id="btnClassify" onclick="classifySingle()" disabled>&#x26A1; Classify Document</button>
+        <span id="classifySpinner" style="display:none"><span class="spinner"></span> Analyzing across 8 layers…</span>
+      </div>
+
+      <!-- Results -->
+      <div id="singleResults" style="display:none;margin-top:24px">
+        <div class="result-panels">
+
+          <!-- Panel 1: Verdict -->
+          <div class="panel">
+            <h3>&#x2705; Verdict</h3>
+            <div id="verdictCat" class="verdict-cat">—</div>
+            <div class="conf-bar-wrap"><div id="confBar" class="conf-bar" style="width:0%;background:var(--success)"></div></div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px">
+              <span id="confPct" class="conf-pct">0%</span>
+              <span class="conf-label">confidence</span>
+            </div>
+            <div class="conf-level-row">
+              <span id="confLevelPill" class="conf-level-pill clp-high">HIGH</span>
+              <span class="entropy-label">entropy: <strong id="entropyVal">—</strong> bits</span>
+            </div>
+            <div id="lowConfWarn" class="low-conf-warn" style="display:none">
+              &#x26A0; Low confidence — results may be unreliable. Upload more training documents for this category.
+            </div>
+            <!-- Correction widget -->
+            <div class="correction-widget" id="correctionWidget" style="display:none">
+              <div class="cw-label">&#x270F; Correct this classification:</div>
+              <div class="correction-row">
+                <select id="correctionCat"><option value="">Select correct category…</option></select>
+                <button class="btn btn-warning btn-sm" onclick="submitCorrection()">Submit</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Fusion Scores -->
+          <div class="panel">
+            <h3>&#x1F4CA; Scores</h3>
+            <div class="score-toggle-row">
+              <button class="score-toggle-btn active" id="btnFusion" onclick="switchScoreView('fusion')">Fusion</button>
+              <button class="score-toggle-btn" id="btnCalibrated" onclick="switchScoreView('calibrated')">Calibrated</button>
+            </div>
+            <div id="allScoresPanel"></div>
+          </div>
+
+          <!-- Panel 3: Bayesian Matched Words -->
+          <div class="panel">
+            <h3>&#x1F9E0; Matched Words <span style="font-size:10px;font-weight:400;color:var(--muted)">(Bayesian layer)</span></h3>
+            <div id="wordGrid" class="word-grid"></div>
+          </div>
+
+        </div><!-- .result-panels -->
+
+        <!-- ============ EVIDENCE PANEL ============ -->
+        <div class="evidence-panel" id="evidencePanel" style="display:none">
+          <h3>&#x1F50E; Classification Evidence
+            <span id="methodBadge" class="method-badge">—</span>
+            <span id="confLevelBadge" style="font-size:10px;color:var(--muted);margin-left:4px"></span>
+            <span id="layaBadge" style="font-size:10px;margin-left:8px;padding:2px 6px;border-radius:4px;background:rgba(155,89,182,.2);color:#9b59b6;border:1px solid rgba(155,89,182,.4);display:none">&#x1F310; Laya/mBERT active</span>
+          </h3>
+
+          <!-- 1. Pattern Evidence -->
+          <div class="evidence-collapsible">
+            <div class="evidence-collapsible-header open" id="patternHeader" onclick="toggleEvidence('patternBody','patternHeader')">
+              <span>&#x1F9E9; Pattern Rules <span class="ec-count-badge" id="patternCount">0</span></span>
+              <span class="ec-toggle">&#x25BC;</span>
+            </div>
+            <div class="evidence-collapsible-body open" id="patternBody">
+              <table class="signal-table">
+                <thead><tr><th>Signal</th><th>Layer</th><th>Evidence Found</th><th>Strength</th></tr></thead>
+                <tbody id="patternSignalRows"></tbody>
+              </table>
+              <div id="patternEmpty" class="empty-state" style="display:none;padding:12px">No pattern signals detected.</div>
+            </div>
+          </div>
+
+          <!-- 2. NER Entities -->
+          <div class="evidence-collapsible">
+            <div class="evidence-collapsible-header open" id="nerHeader" onclick="toggleEvidence('nerBody','nerHeader')">
+              <span>&#x1F3F7; Named Entities <span class="ec-count-badge" id="nerCount">0</span></span>
+              <span class="ec-toggle">&#x25BC;</span>
+            </div>
+            <div class="evidence-collapsible-body open" id="nerBody">
+              <div id="nerGrid" class="ner-grid"></div>
+              <div id="nerEmpty" class="empty-state" style="display:none;padding:12px">No named entities extracted.</div>
+            </div>
+          </div>
+
+          <!-- 3. Structure Analysis -->
+          <div class="evidence-collapsible">
+            <div class="evidence-collapsible-header" id="structureHeader" onclick="toggleEvidence('structureBody','structureHeader')">
+              <span>&#x1F4D0; Document Structure</span>
+              <span class="ec-toggle">&#x25BC;</span>
+            </div>
+            <div class="evidence-collapsible-body" id="structureBody">
+              <div id="structureGrid" class="structure-grid"></div>
+            </div>
+          </div>
+
+          <!-- 4. Phrase Evidence -->
+          <div class="evidence-collapsible">
+            <div class="evidence-collapsible-header" id="phraseHeader" onclick="toggleEvidence('phraseBody','phraseHeader')">
+              <span>&#x1F4AC; Phrase Signals <span class="ec-count-badge" id="phraseCount">0</span></span>
+              <span class="ec-toggle">&#x25BC;</span>
+            </div>
+            <div class="evidence-collapsible-body" id="phraseBody">
+              <div id="phraseChips" class="phrase-chips"></div>
+              <div id="phraseEmpty" class="empty-state" style="display:none;padding:12px">No phrase signals detected.</div>
+            </div>
+          </div>
+
+          <!-- 5. 8-Layer Breakdown -->
+          <div class="evidence-collapsible">
+            <div class="evidence-collapsible-header" id="layerHeader" onclick="toggleEvidence('layerBody','layerHeader')">
+              <span>&#x26A1; 8-Layer Score Breakdown</span>
+              <span class="ec-toggle">&#x25BC;</span>
+            </div>
+            <div class="evidence-collapsible-body" id="layerBody">
+              <div class="layer-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:var(--info)"></span>Pattern (25%)</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--teal)"></span>NER (20%)</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--pink)"></span>Structure (10%)</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--purple)"></span>Phrase (15%)</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--orange)"></span>TF-IDF (15%)</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--warning)"></span>Cosine (10%)</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--success)"></span>Co-occ (5%)</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--muted)"></span>Bayesian (ref)</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#9b59b6"></span>Laya/mBERT (11%)</span>
+              </div>
+              <div style="overflow-x:auto">
+                <table class="layer-breakdown-table" id="layerBreakdownTable">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Pattern</th>
+                      <th>NER</th>
+                      <th>Structure</th>
+                      <th>Phrase</th>
+                      <th>TF-IDF</th>
+                      <th>Cosine</th>
+                      <th>Co-occ</th>
+                      <th>Bayesian</th>
+                      <th>Laya</th>
+                      <th>Fusion</th>
+                    </tr>
+                  </thead>
+                  <tbody id="layerBreakdownBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- evidence-panel -->
+
+        <!-- Snippet -->
+        <div id="snippetSection" style="display:none">
+          <button class="snippet-toggle" id="snippetToggle" onclick="toggleSnippet()">&#x1F4C4; Show Extracted Text</button>
+          <div id="snippetBox" class="snippet-box" style="display:none"></div>
+        </div>
+
+      </div><!-- #singleResults -->
+    </div><!-- tab-single -->
+
+    <!-- Multi-Doc Tab -->
+    <div id="tab-multi" class="tab-panel">
+      <div class="multi-upload-area">
+        <div class="drop-zone" id="dropZoneMulti" onclick="document.getElementById('multiFileInput').click()">
+          <div class="dz-icon">&#x1F4D1;</div>
+          <p>Drop a <strong>multi-page PDF</strong> here, or <span>click to browse</span></p>
+          <p style="font-size:12px;margin-top:6px">Each page is classified independently — consecutive same-type pages are grouped into segments</p>
+        </div>
+        <input type="file" id="multiFileInput" style="display:none" accept=".pdf">
+        <div id="multiFileInfo" style="display:none" class="file-info">
+          <span class="file-type-badge">PDF</span>
+          <span id="multiFileName" class="fi-name"></span>
+          <span id="multiFileSize" class="file-size"></span>
+          <button class="btn btn-secondary btn-sm" onclick="clearMultiFile()">&#x2715; Clear</button>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+          <button class="btn btn-primary" id="btnMultiClassify" onclick="classifyMulti()" disabled>&#x1F50D; Analyse Pages</button>
+          <span id="multiSpinner" style="display:none"><span class="spinner"></span> Classifying each page&hellip;</span>
+        </div>
+      </div>
+
+      <div id="multiResults" style="display:none">
+
+        <!-- Summary row -->
+        <div id="multiSummaryRow" class="summary-row"></div>
+
+        <!-- Page Timeline -->
+        <div class="panel" style="margin-bottom:16px">
+          <h3>&#x1F5FA; Page Map <span style="font-size:11px;font-weight:400;color:var(--muted)" id="pageMapSubtitle"></span></h3>
+          <div id="pageTimeline" class="page-timeline"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px" id="pageTimelineLegend"></div>
+        </div>
+
+        <!-- Category distribution -->
+        <div class="panel" style="margin-bottom:16px">
+          <h3>&#x1F4CA; Category Distribution</h3>
+          <div id="catDistribution"></div>
+        </div>
+
+        <!-- Segments -->
+        <div>
+          <h3 style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px">&#x1F4C2; Document Segments</h3>
+          <div id="segmentList"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Batch Tab -->
+    <div id="tab-batch" class="tab-panel">
+      <div class="drop-zone" id="dropZoneBatch" onclick="document.getElementById('batchFileInput').click()">
+        <div class="dz-icon">&#x1F4C2;</div>
+        <p>Drag &amp; drop multiple documents, or <span>click to browse</span></p>
+      </div>
+      <input type="file" id="batchFileInput" style="display:none" multiple accept="*/*">
+
+      <div id="batchQueue" class="batch-queue"></div>
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button class="btn btn-primary" id="btnBatchClassify" onclick="classifyBatch()" disabled>&#x26A1; Classify All</button>
+        <button class="btn btn-secondary btn-sm" onclick="clearBatchQueue()">Clear Queue</button>
+        <span id="batchSpinner" style="display:none"><span class="spinner"></span></span>
+      </div>
+
+      <div id="batchResults" style="display:none;margin-top:20px">
+        <table class="batch-results-table" id="batchResultsTable">
+          <thead>
+            <tr><th>Filename</th><th>Category</th><th>Confidence</th><th>Method</th><th>Level</th><th>Detail</th></tr>
+          </thead>
+          <tbody id="batchResultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- History Section -->
+    <div class="history-section">
+      <h2>&#x1F4CB; Classification History</h2>
+      <div class="filter-bar">
+        <input type="text" id="histSearch" placeholder="Search filename..." style="flex:1;min-width:140px" oninput="historyDebounce()">
+        <select id="histCategory" onchange="loadHistory()">
+          <option value="">All Categories</option>
+        </select>
+        <select id="histFileType" onchange="loadHistory()">
+          <option value="">All Types</option>
+          <option value="txt">TXT</option>
+          <option value="pdf">PDF</option>
+          <option value="docx">DOCX</option>
+          <option value="html">HTML</option>
+        </select>
+        <div class="conf-slider-wrap">
+          Min Conf: <input type="range" id="histMinConf" min="0" max="100" value="0" oninput="document.getElementById('histMinConfVal').textContent=this.value+'%';historyDebounce()">
+          <span id="histMinConfVal">0%</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="loadHistory()">&#x1F50D; Filter</button>
+        <button class="btn btn-info btn-sm" onclick="exportCSV()">&#x1F4E5; Export CSV</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAllHistory()">&#x1F5D1; Clear All</button>
+      </div>
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Filename</th><th>Type</th><th>Category</th><th>Confidence</th><th>Date</th><th>Correct</th><th>Delete</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+        <div id="historyEmpty" class="empty-state" style="display:none">
+          <div class="es-icon">&#x1F4CB;</div>No classification history found.
+        </div>
+      </div>
+      <div class="pagination">
+        <button id="histPrev" onclick="histPage--; loadHistory()" disabled>&#x2190; Prev</button>
+        <span id="histPageInfo">Page 1</span>
+        <button id="histNext" onclick="histPage++; loadHistory()" disabled>Next &#x2192;</button>
+        <span id="histTotalInfo" style="margin-left:8px"></span>
+      </div>
+    </div>
+
+  </div><!-- .content -->
+</div><!-- .main -->
+
+<div id="toast-container"></div>
+
+<script>
+// ===================== State =====================
+let selectedFile = null;
+let batchFiles = [];
+let batchResults = [];
+let histPage = 0;
+let histSize = 20;
+let histTotalElements = 0;
+let expandedHistRow = null;
+let expandedBatchRow = null;
+let histDebounceTimer = null;
+let lastSnippet = '';
+let lastMatchedWords = [];
+let lastData = null;             // full response from last classify call
+let lastHistoryId = null;        // DB id of the last classified document
+let scoreView = 'fusion';        // 'fusion' | 'calibrated'
+let availableCategories = [];
+
+// ===================== Utils =====================
+function showToast(msg, type='info'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;t.textContent=msg;c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300)},3200);
+}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtSize(b){if(b<1024)return b+'B';if(b<1048576)return(b/1024).toFixed(1)+'KB';return(b/1048576).toFixed(1)+'MB';}
+function fmtPct(v){const p=v*100;if(p>=1)return Math.round(p)+'%';if(p>0)return'<1%';return'0%';}
+function fmtPctNum(v){const p=v*100;return p>=1?Math.round(p):p>0?1:0;}
+function confClass(v){if(v>=0.5)return'conf-high';if(v>=0.25)return'conf-mid';return'conf-low';}
+function typeExt(name){if(!name)return'FILE';const p=name.lastIndexOf('.');return p>=0?name.slice(p+1).toUpperCase():'FILE';}
+function fmtDate(dt){if(!dt)return'—';const d=new Date(dt.endsWith('Z')?dt:dt+'Z');return d.toLocaleString();}
+function clamp01(v){return Math.max(0,Math.min(1,v||0));}
+
+// ===================== Tabs =====================
+function switchTab(id, btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===================== Single File =====================
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+dropZone.addEventListener('dragover', e=>{e.preventDefault();dropZone.classList.add('drag-over');});
+dropZone.addEventListener('dragleave', ()=>dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e=>{
+  e.preventDefault();dropZone.classList.remove('drag-over');
+  const f=e.dataTransfer.files[0];if(f)setSelectedFile(f);
+});
+fileInput.addEventListener('change', ()=>{if(fileInput.files[0])setSelectedFile(fileInput.files[0]);});
+
+function setSelectedFile(f){
+  selectedFile=f;
+  document.getElementById('fileInfoSingle').style.display='flex';
+  document.getElementById('fiName').textContent=f.name;
+  document.getElementById('fiTypeBadge').textContent=typeExt(f.name);
+  document.getElementById('fiSize').textContent=fmtSize(f.size);
+  document.getElementById('btnClassify').disabled=false;
+  document.getElementById('singleResults').style.display='none';
+}
+function clearSingleFile(){
+  selectedFile=null;fileInput.value='';
+  document.getElementById('fileInfoSingle').style.display='none';
+  document.getElementById('btnClassify').disabled=true;
+  document.getElementById('singleResults').style.display='none';
+}
+
+async function classifySingle(){
+  if(!selectedFile)return;
+  document.getElementById('btnClassify').disabled=true;
+  document.getElementById('classifySpinner').style.display='';
+  document.getElementById('singleResults').style.display='none';
+  try{
+    const fd=new FormData();fd.append('file',selectedFile);
+    const res=await fetch('/api/documents/classify',{method:'POST',body:fd});
+    const data=await res.json();
+    if(!res.ok){showToast(data.error||'Classification failed','error');return;}
+    lastData=data;
+    lastHistoryId=data.id||null;
+    renderSingleResult(data);
+    document.getElementById('singleResults').style.display='';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>animateAllBars(data)));
+    loadHistory();
+    loadSidebarStats();
+    showToast('Classified as: '+data.category,'success');
+  }catch(e){showToast('Error: '+e.message,'error');}
+  finally{document.getElementById('btnClassify').disabled=false;document.getElementById('classifySpinner').style.display='none';}
+}
+
+// ===================== Render Single Result =====================
+function renderSingleResult(data){
+  const conf = clamp01(data.confidence||0);
+
+  // Verdict
+  document.getElementById('verdictCat').textContent = data.category || 'Unknown';
+  document.getElementById('confPct').textContent = fmtPct(conf);
+
+  const bar = document.getElementById('confBar');
+  bar.style.width = '0%';
+  bar.style.background = conf>=0.5?'var(--success)':conf>=0.25?'var(--warning)':'var(--danger)';
+
+  // Confidence level pill
+  const level = data.confidenceLevel || 'LOW';
+  const pill = document.getElementById('confLevelPill');
+  pill.textContent = level;
+  pill.className = 'conf-level-pill ' + (level==='HIGH'?'clp-high':level==='MEDIUM'?'clp-medium':'clp-low');
+
+  // Entropy
+  const entropy = data.entropy != null ? data.entropy.toFixed(2) : '—';
+  document.getElementById('entropyVal').textContent = entropy;
+
+  document.getElementById('lowConfWarn').style.display = level==='LOW'?'':'none';
+
+  // Correction widget
+  const cw = document.getElementById('correctionWidget');
+  cw.style.display = '';
+  const sel = document.getElementById('correctionCat');
+  sel.innerHTML = '<option value="">Select correct category…</option>';
+  availableCategories.forEach(cat=>{
+    const o=document.createElement('option');
+    o.value=cat;o.textContent=cat;
+    if(cat===data.category)o.selected=true;
+    sel.appendChild(o);
+  });
+
+  // Scores panel (fusion by default)
+  scoreView = 'fusion';
+  document.getElementById('btnFusion').classList.add('active');
+  document.getElementById('btnCalibrated').classList.remove('active');
+  renderScorePanel(data, 'fusion');
+
+  // Word grid
+  const words = data.matchedWords || [];
+  lastMatchedWords = words;
+  document.getElementById('wordGrid').innerHTML = words.slice(0,20).map(w=>{
+    const pos = w.signal==='positive';
+    const pct = Math.round(w.pSpam*100);
+    const targetW = Math.round(Math.abs(w.pSpam-0.5)*200);
+    return `<div class="word-card">
+      <div class="wc-word" title="${esc(w.word)}">${esc(w.word)}</div>
+      <div class="wc-bar ${pos?'wc-bar-pos':'wc-bar-neg'}" data-w="${targetW}" style="width:0%"></div>
+      <div class="wc-pct">${pct}%</div>
+      <span class="wc-badge ${pos?'wc-pos':'wc-neg'}">${pos?'Match':'Contra'}</span>
+    </div>`;
+  }).join('') || '<span style="color:var(--muted);font-size:13px">No matched words yet — upload training documents to improve</span>';
+
+  // Snippet
+  lastSnippet = data.snippet||'';
+  document.getElementById('snippetSection').style.display = lastSnippet?'':'none';
+  if(lastSnippet){
+    document.getElementById('snippetBox').style.display='none';
+    document.getElementById('snippetToggle').textContent='📄 Show Extracted Text';
+  }
+
+  // Evidence panel
+  renderEvidencePanel(data);
+}
+
+// ===================== Score Panel =====================
+function renderScorePanel(data, view){
+  const scores = view==='calibrated'
+    ? (data.calibratedScores||data.allScores||{})
+    : (data.fusionScores||data.allScores||{});
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const maxScore = sorted.length>0 ? Math.max(sorted[0][1], 0.001) : 1;
+  document.getElementById('allScoresPanel').innerHTML = sorted.map(([cat,score])=>{
+    const targetW = Math.round((score/maxScore)*100);
+    const pctLabel = view==='calibrated' ? fmtPct(score) : fmtPct(score);
+    const isWinner = cat===(data.category||'');
+    const color = isWinner?'var(--accent)':'var(--muted)';
+    return `<div class="score-row">
+      <span class="score-label" title="${esc(cat)}" style="${isWinner?'color:var(--text);font-weight:700':''}">${esc(cat)}</span>
+      <div class="score-bar-outer"><div class="score-bar-inner" data-w="${targetW}" style="width:0%;background:${color}"></div></div>
+      <span class="score-pct">${pctLabel}</span>
+    </div>`;
+  }).join('') || '<span style="color:var(--muted);font-size:13px">No scores</span>';
+}
+
+function switchScoreView(view){
+  scoreView=view;
+  document.getElementById('btnFusion').classList.toggle('active', view==='fusion');
+  document.getElementById('btnCalibrated').classList.toggle('active', view==='calibrated');
+  if(lastData){
+    renderScorePanel(lastData, view);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      document.querySelectorAll('#allScoresPanel .score-bar-inner').forEach(el=>{
+        el.style.width=(el.dataset.w||0)+'%';
+      });
+    }));
+  }
+}
+
+// ===================== Evidence Panel =====================
+function renderEvidencePanel(data){
+  const signals = data.signals||[];
+  const method  = data.classificationMethod||'';
+  if(!method && signals.length===0 && !data.entities){
+    document.getElementById('evidencePanel').style.display='none';
+    return;
+  }
+  document.getElementById('evidencePanel').style.display='';
+
+  // Method badge
+  const badge = document.getElementById('methodBadge');
+  badge.textContent = method||'ENSEMBLE';
+  badge.className = 'method-badge ' + methodBadgeClass(method);
+
+  // Laya badge
+  const layaBadge = document.getElementById('layaBadge');
+  layaBadge.style.display = layaAvailable ? '' : 'none';
+
+  // Level in evidence header
+  document.getElementById('confLevelBadge').textContent =
+    'confidence level: '+(data.confidenceLevel||'—')+' · entropy: '+((data.entropy||0).toFixed(2))+' bits';
+
+  // ---- 1. Pattern signals ----
+  const patternSigs = signals.filter(s=>s.layer==='PATTERN');
+  document.getElementById('patternCount').textContent = patternSigs.length;
+  const patternTbody = document.getElementById('patternSignalRows');
+  document.getElementById('patternEmpty').style.display = patternSigs.length===0?'':'none';
+  patternTbody.innerHTML = patternSigs.map(s=>{
+    const pct = Math.round(s.weight*100);
+    const matched = s.matchedText?s.matchedText.substring(0,60):'—';
+    return `<tr>
+      <td><strong style="font-size:12px">${esc(s.name)}</strong><br><span style="font-size:10px;color:var(--muted)">${esc(s.description)}</span></td>
+      <td><span class="badge badge-info" style="font-size:10px">${esc(s.layer)}</span></td>
+      <td><span class="signal-code" title="${esc(s.matchedText||'')}">${esc(matched)}</span></td>
+      <td>
+        <div class="strength-bar-wrap">
+          <div class="strength-bar-bg"><div class="strength-bar-fill" style="width:${pct}%"></div></div>
+          <span class="strength-label">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // ---- 2. NER Entities ----
+  const entities = data.entities||[];
+  document.getElementById('nerCount').textContent = entities.length;
+  document.getElementById('nerEmpty').style.display = entities.length===0?'':'none';
+  document.getElementById('nerGrid').innerHTML = entities.map(e=>{
+    const cls = nerColorClass(e.type);
+    return `<div class="ner-card">
+      <div class="ner-type ${cls}" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">${esc(e.type)}</div>
+      <div class="ner-value">${esc(e.value)}</div>
+    </div>`;
+  }).join('') || '';
+
+  // ---- 3. Structure Analysis ----
+  const sf = data.structureFeatures;
+  if(sf){
+    const structMetrics = [
+      {label:'Lines', value:sf.lineCount, bar:Math.min(sf.lineCount/100,1), color:'var(--info)', fmt:v=>v},
+      {label:'Avg Line Len', value:Math.round(sf.avgLineLength), bar:Math.min(sf.avgLineLength/120,1), color:'var(--teal)', fmt:v=>v+'ch'},
+      {label:'Number Density', value:sf.numberDensity, bar:sf.numberDensity, color:'var(--warning)', fmt:v=>Math.round(v*100)+'%'},
+      {label:'Currency Lines', value:sf.currencyDensity, bar:sf.currencyDensity, color:'var(--success)', fmt:v=>Math.round(v*100)+'%'},
+      {label:'Table Score', value:sf.tableScore, bar:sf.tableScore, color:'var(--orange)', fmt:v=>Math.round(v*100)+'%'},
+      {label:'Field:Value', value:sf.fieldValueRatio, bar:sf.fieldValueRatio, color:'var(--purple)', fmt:v=>Math.round(v*100)+'%'},
+      {label:'All-Caps Lines', value:sf.allCapsRatio, bar:sf.allCapsRatio, color:'var(--pink)', fmt:v=>Math.round(v*100)+'%'},
+      {label:'Currency Symbols', value:sf.uniqueCurrencySymbols, bar:Math.min(sf.uniqueCurrencySymbols/5,1), color:'var(--accent)', fmt:v=>v},
+    ];
+    document.getElementById('structureGrid').innerHTML = structMetrics.map(m=>{
+      const barW = Math.round(clamp01(m.bar)*100);
+      return `<div class="struct-card">
+        <div class="struct-label">${esc(m.label)}</div>
+        <div class="struct-value">${m.fmt(m.value)}</div>
+        <div class="struct-bar-wrap"><div class="struct-bar" style="width:${barW}%;background:${m.color}"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  // ---- 4. Phrase signals ----
+  const phraseSigs = signals.filter(s=>s.layer==='PHRASE');
+  document.getElementById('phraseCount').textContent = phraseSigs.length;
+  document.getElementById('phraseEmpty').style.display = phraseSigs.length===0?'':'none';
+  document.getElementById('phraseChips').innerHTML = phraseSigs.map(s=>
+    `<span class="phrase-chip" title="${esc(s.description)}">${esc(s.name)}</span>`
+  ).join('');
+
+  // ---- 5. 8-layer breakdown ----
+  renderLayerBreakdown(data);
+}
+
+function renderLayerBreakdown(data){
+  const patternScores    = data.patternScores||{};
+  const nerScores        = data.nerScores||{};
+  const structureScores  = data.structureScores||{};
+  const phraseScores     = data.phraseScores||{};
+  const tfidfScores      = data.tfidfScores||{};
+  const cosineScores     = data.cosineScores||{};
+  const cooccurScores    = data.cooccurrenceScores||{};
+  const bayesianScores   = data.bayesianScores||{};
+  const layaScores       = data.layaScores||{};
+  const fusionScores     = data.fusionScores||{};
+  const winner           = data.category||'';
+  const layaAvailable    = data.layaAvailable||false;
+
+  // Union all categories
+  const allCats = new Set([
+    ...Object.keys(patternScores),...Object.keys(nerScores),...Object.keys(structureScores),
+    ...Object.keys(phraseScores),...Object.keys(tfidfScores),...Object.keys(cosineScores),
+    ...Object.keys(cooccurScores),...Object.keys(bayesianScores),...Object.keys(layaScores),...Object.keys(fusionScores)
+  ]);
+  const sortedCats = Array.from(allCats).sort((a,b)=>(fusionScores[b]||0)-(fusionScores[a]||0));
+
+  const tbody = document.getElementById('layerBreakdownBody');
+  tbody.innerHTML = sortedCats.map(cat=>{
+    const isWinner = cat===winner;
+    const mk = (scores, cls) => {
+      const v = clamp01(scores[cat]||0);
+      const w = Math.round(v*100);
+      return `<td style="white-space:nowrap">
+        <span class="lbar ${cls}" style="width:${w}px;display:inline-block"></span>
+        <span class="mini-pct">${w}%</span>
+      </td>`;
+    };
+    const fv = clamp01(fusionScores[cat]||0);
+    const fw = Math.round(fv*100);
+    return `<tr>
+      <td class="cat-cell ${isWinner?'winner':''}">${isWinner?'&#x2605; ':''} ${esc(cat)}</td>
+      ${mk(patternScores,'lbar-pattern')}
+      ${mk(nerScores,'lbar-ner')}
+      ${mk(structureScores,'lbar-structure')}
+      ${mk(phraseScores,'lbar-phrase')}
+      ${mk(tfidfScores,'lbar-tfidf')}
+      ${mk(cosineScores,'lbar-cosine')}
+      ${mk(cooccurScores,'lbar-cooccur')}
+      ${mk(bayesianScores,'lbar-bayesian')}
+      ${layaAvailable ? mk(layaScores,'lbar-laya') : '<td style="color:var(--muted);font-size:10px">—</td>'}
+      <td style="white-space:nowrap;font-weight:${isWinner?'700':'400'};color:${isWinner?'var(--accent)':'var(--muted)'}">
+        <span class="lbar ${isWinner?'lbar-pattern':'lbar-bayesian'}" style="width:${fw}px;display:inline-block"></span>
+        <span class="mini-pct" style="color:${isWinner?'var(--accent)':'var(--muted)'}">${fw}%</span>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function methodBadgeClass(method){
+  if(!method)return 'method-ensemble';
+  const m=method.toUpperCase();
+  if(m.includes('PATTERN'))return 'method-pattern';
+  if(m.includes('NER'))return 'method-ner';
+  if(m.includes('PHRASE'))return 'method-phrase';
+  if(m.includes('TFIDF')||m.includes('COSINE'))return 'method-tfidf';
+  if(m.includes('STRUCTURE'))return 'method-structure';
+  return 'method-ensemble';
+}
+
+function nerColorClass(type){
+  if(!type)return 'ner-other';
+  const t=type.toUpperCase();
+  if(t.includes('IBAN'))return 'ner-iban';
+  if(t.includes('MRZ'))return 'ner-mrz';
+  if(t.includes('PASSPORT'))return 'ner-passport';
+  if(t.includes('TAX')||t.includes('EIN')||t.includes('SSN'))return 'ner-tax';
+  if(t.includes('CURRENCY'))return 'ner-currency';
+  if(t.includes('ACCOUNT')||t.includes('ROUTING')||t.includes('SWIFT'))return 'ner-account';
+  return 'ner-other';
+}
+
+// ===================== Animate Bars =====================
+function animateAllBars(data){
+  // Confidence
+  document.getElementById('confBar').style.width = fmtPctNum(clamp01(data.confidence||0))+'%';
+  // Score bars
+  document.querySelectorAll('#allScoresPanel .score-bar-inner').forEach(el=>{
+    el.style.width=(el.dataset.w||0)+'%';
+  });
+  // Word bars
+  document.querySelectorAll('#wordGrid .wc-bar').forEach(el=>{
+    el.style.width=(el.dataset.w||0)+'%';
+  });
+}
+
+// ===================== Collapsible =====================
+function toggleEvidence(bodyId, headerId){
+  const body=document.getElementById(bodyId);
+  const header=document.getElementById(headerId);
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  header.classList.toggle('open',!isOpen);
+}
+
+// ===================== Snippet =====================
+function toggleSnippet(){
+  const box=document.getElementById('snippetBox');
+  const toggle=document.getElementById('snippetToggle');
+  if(box.style.display==='none'){
+    let html=esc(lastSnippet);
+    lastMatchedWords.forEach(w=>{
+      if(!w.word)return;
+      const re=new RegExp('\\b'+w.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi');
+      html=html.replace(re,m=>`<mark>${m}</mark>`);
+    });
+    box.innerHTML=html;
+    box.style.display='';
+    toggle.textContent='📄 Hide Extracted Text';
+  }else{
+    box.style.display='none';
+    toggle.textContent='📄 Show Extracted Text';
+  }
+}
+
+// ===================== Correction / Feedback =====================
+async function submitCorrection(){
+  const sel = document.getElementById('correctionCat');
+  const correctCat = sel.value;
+  if(!correctCat){showToast('Please select the correct category','error');return;}
+
+  // Try to use the last history record id; fall back to loading from history
+  let id = lastHistoryId;
+  if(!id){
+    try{
+      const res = await fetch('/api/documents/history?page=0&size=1');
+      const d = await res.json();
+      const items = d.content||[];
+      if(items.length>0) id = items[0].id;
+    }catch(e){}
+  }
+  if(!id){showToast('Could not find history record to correct','error');return;}
+
+  try{
+    const res = await fetch(`/api/documents/history/${id}/correct?correctCategory=${encodeURIComponent(correctCat)}`,{method:'POST'});
+    if(!res.ok)throw new Error('Correction failed');
+    showToast(`Correction submitted — model updated for "${correctCat}"`, 'success');
+    loadHistory();
+  }catch(e){showToast('Failed to submit correction: '+e.message,'error');}
+}
+
+// ===================== Batch =====================
+const dropZoneBatch=document.getElementById('dropZoneBatch');
+const batchFileInput=document.getElementById('batchFileInput');
+dropZoneBatch.addEventListener('dragover',e=>{e.preventDefault();dropZoneBatch.classList.add('drag-over');});
+dropZoneBatch.addEventListener('dragleave',()=>dropZoneBatch.classList.remove('drag-over'));
+dropZoneBatch.addEventListener('drop',e=>{
+  e.preventDefault();dropZoneBatch.classList.remove('drag-over');
+  Array.from(e.dataTransfer.files).forEach(addBatchFile);
+});
+batchFileInput.addEventListener('change',()=>{Array.from(batchFileInput.files).forEach(addBatchFile);batchFileInput.value='';});
+
+function addBatchFile(f){
+  if(batchFiles.find(x=>x.name===f.name&&x.size===f.size))return;
+  batchFiles.push(f);renderBatchQueue();
+}
+function removeBatchFile(idx){batchFiles.splice(idx,1);renderBatchQueue();}
+function clearBatchQueue(){batchFiles=[];renderBatchQueue();document.getElementById('batchResults').style.display='none';}
+function renderBatchQueue(){
+  const q=document.getElementById('batchQueue');
+  document.getElementById('btnBatchClassify').disabled=batchFiles.length===0;
+  q.innerHTML=batchFiles.map((f,i)=>`
+    <div class="batch-item">
+      <span class="file-type-badge">${typeExt(f.name)}</span>
+      <span class="bi-name" title="${esc(f.name)}">${esc(f.name)}</span>
+      <span class="file-size">${fmtSize(f.size)}</span>
+      <button class="bi-remove" onclick="removeBatchFile(${i})">&times;</button>
+    </div>`).join('');
+}
+
+async function classifyBatch(){
+  if(batchFiles.length===0)return;
+  document.getElementById('btnBatchClassify').disabled=true;
+  document.getElementById('batchSpinner').style.display='';
+  document.getElementById('batchResults').style.display='none';
+  try{
+    const fd=new FormData();
+    batchFiles.forEach(f=>fd.append('files',f));
+    const res=await fetch('/api/documents/classify/batch',{method:'POST',body:fd});
+    const data=await res.json();
+    if(!res.ok){showToast(data.error||'Batch failed','error');return;}
+    batchResults=data.results||[];
+    renderBatchResults();
+    document.getElementById('batchResults').style.display='';
+    loadHistory();loadSidebarStats();
+    showToast(`Classified ${batchResults.length} files`,'success');
+  }catch(e){showToast('Error: '+e.message,'error');}
+  finally{document.getElementById('btnBatchClassify').disabled=false;document.getElementById('batchSpinner').style.display='none';}
+}
+
+function renderBatchResults(){
+  const tbody=document.getElementById('batchResultsBody');
+  expandedBatchRow=null;
+  tbody.innerHTML=batchResults.map((r,i)=>{
+    const conf=r.confidence||0;
+    const level=r.confidenceLevel||'—';
+    const method=r.classificationMethod||'—';
+    return `<tr class="data-row" id="brow-${i}">
+      <td>${esc(r.filename||r.error)}</td>
+      <td>${r.error?`<span style="color:var(--danger)">Error</span>`:`<strong>${esc(r.category)}</strong>`}</td>
+      <td><span class="conf-badge ${confClass(conf)}">${fmtPct(conf)}</span></td>
+      <td><span class="badge badge-info" style="font-size:10px">${esc(method)}</span></td>
+      <td><span class="conf-level-pill ${level==='HIGH'?'clp-high':level==='MEDIUM'?'clp-medium':'clp-low'}" style="font-size:10px">${level}</span></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="toggleBatchDetail(${i})">Detail</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleBatchDetail(idx){
+  const r=batchResults[idx];
+  const existingRow=document.getElementById('bdetail-'+idx);
+  if(existingRow){existingRow.remove();expandedBatchRow=null;return;}
+  if(expandedBatchRow!==null){const old=document.getElementById('bdetail-'+expandedBatchRow);if(old)old.remove();}
+  expandedBatchRow=idx;
+  const row=document.getElementById('brow-'+idx);
+  const detailRow=document.createElement('tr');
+  detailRow.className='batch-detail-row';detailRow.id='bdetail-'+idx;
+  const fusion=r.fusionScores||r.allScores||{};
+  const sortedScores=Object.entries(fusion).sort((a,b)=>b[1]-a[1]);
+  const scoreHtml=sortedScores.map(([cat,score])=>
+    `<span style="margin-right:12px;font-size:12px"><strong>${esc(cat)}</strong>: ${Math.round(score*100)}%</span>`
+  ).join('');
+  const ents=r.entities||[];
+  const entHtml=ents.map(e=>`<span class="badge badge-info" style="margin:2px;font-size:10px">${esc(e.type)}: ${esc(e.value)}</span>`).join('');
+  const words=r.matchedWords||[];
+  const wordHtml=words.slice(0,10).map(w=>`<span class="badge ${w.signal==='positive'?'badge-success':'badge-danger'}" style="margin:2px">${esc(w.word)}</span>`).join('');
+  detailRow.innerHTML=`<td colspan="6">
+    <div style="margin-bottom:8px"><strong style="font-size:11px;color:var(--muted);text-transform:uppercase">Fusion Scores:</strong><div style="margin-top:4px">${scoreHtml||'—'}</div></div>
+    ${ents.length?`<div style="margin-bottom:8px"><strong style="font-size:11px;color:var(--muted);text-transform:uppercase">NER Entities:</strong><div style="margin-top:4px">${entHtml}</div></div>`:''}
+    ${words.length?`<div><strong style="font-size:11px;color:var(--muted);text-transform:uppercase">Matched Words:</strong><div style="margin-top:4px">${wordHtml}</div></div>`:''}
+  </td>`;
+  row.after(detailRow);
+}
+
+// ===================== History =====================
+function historyDebounce(){clearTimeout(histDebounceTimer);histDebounceTimer=setTimeout(()=>{histPage=0;loadHistory();},400);}
+
+async function loadHistory(){
+  const search=document.getElementById('histSearch').value.trim();
+  const category=document.getElementById('histCategory').value;
+  const fileType=document.getElementById('histFileType').value;
+  const minConf=parseInt(document.getElementById('histMinConf').value,10)/100;
+  let url=`/api/documents/history?page=${histPage}&size=${histSize}`;
+  if(category)url+=`&category=${encodeURIComponent(category)}`;
+  if(fileType)url+=`&fileType=${encodeURIComponent(fileType)}`;
+  if(minConf>0)url+=`&minConf=${minConf}`;
+  try{
+    const res=await fetch(url);
+    const data=await res.json();
+    let items=data.content||[];
+    histTotalElements=data.totalElements||0;
+    if(search){const s=search.toLowerCase();items=items.filter(d=>(d.originalFilename||'').toLowerCase().includes(s));}
+    renderHistoryTable(items);
+    updatePagination();
+  }catch(e){document.getElementById('historyBody').innerHTML='';showToast('Failed to load history','error');}
+}
+
+function renderHistoryTable(items){
+  const tbody=document.getElementById('historyBody');
+  const empty=document.getElementById('historyEmpty');
+  expandedHistRow=null;
+  if(items.length===0){tbody.innerHTML='';empty.style.display='';return;}
+  empty.style.display='none';
+  tbody.innerHTML=items.map(d=>{
+    const conf=d.confidence||0;
+    return `<tr class="data-row" id="hrow-${d.id}" onclick="toggleHistDetail(${d.id},'${esc(d.extractedTextSnippet||'')}')">
+      <td>${esc(d.originalFilename)}</td>
+      <td><span class="badge badge-info">${esc(d.fileType||'—')}</span></td>
+      <td><strong>${esc(d.predictedCategory)}</strong></td>
+      <td><span class="conf-badge ${confClass(conf)}">${fmtPct(conf)}</span></td>
+      <td style="color:var(--muted);font-size:12px">${fmtDate(d.classifiedAt)}</td>
+      <td onclick="event.stopPropagation()">
+        <button class="btn btn-warning btn-sm" onclick="quickCorrect(${d.id},this)" title="Correct classification">&#x270F;</button>
+      </td>
+      <td onclick="event.stopPropagation()">
+        <button class="btn btn-danger btn-sm" onclick="deleteHistEntry(event,${d.id})">&#x1F5D1;</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function quickCorrect(id, btn){
+  const cat = prompt('Enter correct category name:');
+  if(!cat||!cat.trim())return;
+  try{
+    const res = await fetch(`/api/documents/history/${id}/correct?correctCategory=${encodeURIComponent(cat.trim())}`,{method:'POST'});
+    if(!res.ok)throw new Error('Failed');
+    showToast(`Corrected to "${cat.trim()}" — model updated`, 'success');
+    loadHistory();
+  }catch(e){showToast('Failed: '+e.message,'error');}
+}
+
+function toggleHistDetail(id, snippet){
+  const existingRow=document.getElementById('hdetail-'+id);
+  if(existingRow){existingRow.remove();expandedHistRow=null;return;}
+  if(expandedHistRow!==null){const old=document.getElementById('hdetail-'+expandedHistRow);if(old)old.remove();}
+  expandedHistRow=id;
+  const row=document.getElementById('hrow-'+id);
+  const detailRow=document.createElement('tr');
+  detailRow.className='detail-row';detailRow.id='hdetail-'+id;
+  const snippetContent=snippet
+    ?`<div style="font-size:12px;color:var(--muted);white-space:pre-wrap;word-break:break-word;max-height:120px;overflow-y:auto;background:var(--bg3);padding:10px;border-radius:6px;margin-top:4px">${esc(snippet)}</div>`
+    :'<span style="color:var(--muted);font-size:12px">No snippet stored</span>';
+  detailRow.innerHTML=`<td colspan="7"><strong style="font-size:12px;color:var(--muted);text-transform:uppercase">Extracted Snippet:</strong>${snippetContent}</td>`;
+  row.after(detailRow);
+}
+
+async function deleteHistEntry(e, id){
+  e.stopPropagation();
+  if(!confirm('Delete this history entry?'))return;
+  try{
+    const res=await fetch(`/api/documents/history/${id}`,{method:'DELETE'});
+    if(!res.ok)throw new Error('Delete failed');
+    showToast('Entry deleted','success');loadHistory();loadSidebarStats();
+  }catch(e){showToast('Failed: '+e.message,'error');}
+}
+
+async function clearAllHistory(){
+  if(!confirm('Clear ALL classification history? This cannot be undone.'))return;
+  try{
+    const res=await fetch('/api/documents/history',{method:'DELETE'});
+    if(!res.ok)throw new Error();
+    showToast('History cleared','success');
+    histPage=0;loadHistory();loadSidebarStats();
+  }catch(e){showToast('Failed to clear history','error');}
+}
+
+function updatePagination(){
+  const totalPages=Math.max(1,Math.ceil(histTotalElements/histSize));
+  document.getElementById('histPageInfo').textContent=`Page ${histPage+1} of ${totalPages}`;
+  document.getElementById('histTotalInfo').textContent=`${histTotalElements} records`;
+  document.getElementById('histPrev').disabled=histPage<=0;
+  document.getElementById('histNext').disabled=(histPage+1)>=totalPages;
+}
+
+function exportCSV(){window.location.href='/api/documents/history/export?format=csv';}
+
+// ===================== Sidebar Stats =====================
+async function loadSidebarStats(){
+  try{
+    const data=await fetch('/api/documents/stats').then(r=>r.json());
+    document.getElementById('sbTotalClassified').textContent=data.totalClassified??'—';
+    document.getElementById('sbTotalCategories').textContent=data.totalCategories??'—';
+    const cats=data.categories||[];
+    const trainTotal=cats.reduce((a,c)=>a+(c.trainingDocCount||0),0);
+    document.getElementById('sbTrainingDocs').textContent=trainTotal;
+    // Populate category dropdown and correction select
+    availableCategories=cats.map(c=>c.name);
+    const sel=document.getElementById('histCategory');
+    const currentVal=sel.value;
+    while(sel.options.length>1)sel.remove(1);
+    cats.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});
+    if(currentVal)sel.value=currentVal;
+  }catch(e){}
+}
+
+// ===================== Multi-Doc =====================
+let multiFile = null;
+let multiData = null;
+
+const CAT_COLORS = {
+  'passport':             '#1e90ff',
+  'banking-statement':    '#2ed573',
+  'w2-form':             '#ffa502',
+  'tax-return':          '#fd7e14',
+  'kyc-document':        '#9b59b6',
+  'loan-application':    '#e94560',
+  'account-opening':     '#00cec9',
+  'mortgage-application':'#e91e63',
+  'investment-statement':'#f9ca24',
+  'government-id':       '#a29bfe',
+  'unclassified':        '#444',
+  'scanned':             '#333',
+  'unknown':             '#555'
+};
+
+function catColor(cat){ return CAT_COLORS[cat] || '#888'; }
+
+const dropZoneMulti = document.getElementById('dropZoneMulti');
+const multiFileInput = document.getElementById('multiFileInput');
+dropZoneMulti.addEventListener('dragover', e=>{e.preventDefault();dropZoneMulti.classList.add('drag-over');});
+dropZoneMulti.addEventListener('dragleave', ()=>dropZoneMulti.classList.remove('drag-over'));
+dropZoneMulti.addEventListener('drop', e=>{
+  e.preventDefault();dropZoneMulti.classList.remove('drag-over');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.name.toLowerCase().endsWith('.pdf')) setMultiFile(f);
+  else showToast('Only PDF files supported for multi-doc analysis','error');
+});
+multiFileInput.addEventListener('change', ()=>{if(multiFileInput.files[0])setMultiFile(multiFileInput.files[0]);});
+
+function setMultiFile(f){
+  multiFile=f;
+  document.getElementById('multiFileInfo').style.display='flex';
+  document.getElementById('multiFileName').textContent=f.name;
+  document.getElementById('multiFileSize').textContent=fmtSize(f.size);
+  document.getElementById('btnMultiClassify').disabled=false;
+  document.getElementById('multiResults').style.display='none';
+}
+function clearMultiFile(){
+  multiFile=null; multiFileInput.value='';
+  document.getElementById('multiFileInfo').style.display='none';
+  document.getElementById('btnMultiClassify').disabled=true;
+  document.getElementById('multiResults').style.display='none';
+}
+
+async function classifyMulti(){
+  if(!multiFile) return;
+  document.getElementById('btnMultiClassify').disabled=true;
+  document.getElementById('multiSpinner').style.display='';
+  document.getElementById('multiResults').style.display='none';
+  try{
+    const fd=new FormData(); fd.append('file',multiFile);
+    const res=await fetch('/api/documents/classify/multi',{method:'POST',body:fd});
+    const data=await res.json();
+    if(!res.ok){showToast(data.error||'Multi-doc analysis failed','error');return;}
+    multiData=data;
+    renderMultiResults(data);
+    document.getElementById('multiResults').style.display='';
+    showToast('Found '+data.totalSegments+' document segments across '+data.totalPages+' pages','success');
+  }catch(e){showToast('Error: '+e.message,'error');}
+  finally{document.getElementById('btnMultiClassify').disabled=false;document.getElementById('multiSpinner').style.display='none';}
+}
+
+function renderMultiResults(data){
+  // Summary pills
+  document.getElementById('multiSummaryRow').innerHTML = [
+    '<span class="summary-pill">&#x1F4C4; <strong>'+data.totalPages+'</strong> pages</span>',
+    '<span class="summary-pill">&#x1F4C2; <strong>'+data.totalSegments+'</strong> segments</span>',
+    data.scannedPages>0?'<span class="summary-pill" style="color:var(--warning)">&#x1F5BC; <strong>'+data.scannedPages+'</strong> scanned (no text)</span>':''
+  ].filter(Boolean).join('');
+
+  document.getElementById('pageMapSubtitle').textContent =
+    data.totalPages+' pages \u00b7 '+data.totalSegments+' segments \u00b7 hover to inspect';
+
+  const pages = data.pages||[];
+  const segs = data.segments||[];
+
+  // Page timeline
+  document.getElementById('pageTimeline').innerHTML = pages.map(function(p){
+    const color = p.scanned ? '#333' : catColor(p.category);
+    const conf = Math.round((p.confidence||0)*100);
+    const icon = pageIcon(p.category, p.scanned);
+    return '<div class="page-block" style="background:'+color+'"'+
+      ' title="Page '+p.page+': '+esc(p.category)+' ('+conf+'%)"'+
+      ' onclick="highlightSegment('+p.page+')">' +
+      '<span class="pb-icon">'+icon+'</span>' +
+      '<span class="pb-num">'+p.page+'</span>' +
+      '</div>';
+  }).join('');
+
+  // Legend
+  const usedCats = [];
+  pages.forEach(function(p){ const c=p.scanned?'scanned':p.category; if(usedCats.indexOf(c)<0)usedCats.push(c); });
+  document.getElementById('pageTimelineLegend').innerHTML = usedCats.map(function(cat){
+    return '<span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)">'+
+      '<span style="width:12px;height:12px;border-radius:3px;background:'+catColor(cat)+';display:inline-block;flex-shrink:0"></span>'+
+      esc(cat)+'</span>';
+  }).join('');
+
+  // Category distribution
+  const summary = data.categorySummary||{};
+  const total = Object.values(summary).reduce(function(a,b){return a+b;},0);
+  document.getElementById('catDistribution').innerHTML = Object.entries(summary).map(function(entry){
+    const cat=entry[0]; const count=entry[1];
+    const pct = total>0?Math.round(count/total*100):0;
+    return '<div class="cat-count-bar">'+
+      '<span class="cat-count-label" style="color:'+catColor(cat)+'">'+esc(cat)+'</span>'+
+      '<div class="cat-count-bar-outer"><div class="cat-count-bar-inner" style="width:'+pct+'%;background:'+catColor(cat)+'"></div></div>'+
+      '<span class="cat-count-pct">'+count+'p</span>'+
+      '</div>';
+  }).join('');
+
+  // Segments
+  document.getElementById('segmentList').innerHTML = segs.map(function(seg,i){
+    const color = catColor(seg.category);
+    const icon = pageIcon(seg.category, false);
+    const entHtml = (seg.entityTypes||[]).map(function(e){
+      return '<span class="badge badge-info" style="font-size:10px;margin:2px">'+esc(e)+'</span>';
+    }).join('');
+    const sigHtml = (seg.topSignals||[]).map(function(s){
+      return '<span class="phrase-chip">'+esc(s)+'</span>';
+    }).join('');
+    const pageCards = (seg.pages||[]).map(function(p){
+      return '<div class="page-detail-card">'+
+        '<div class="pdc-num">Page '+p.pageNumber+'</div>'+
+        '<div class="pdc-cat" style="color:'+catColor(p.category)+'">'+esc(p.category)+'</div>'+
+        '<div class="pdc-conf">'+Math.round(p.confidence*100)+'% &middot; '+(p.confidenceLevel||'&mdash;')+'</div>'+
+        (p.entities&&p.entities.length>0?'<div style="margin-top:4px">'+p.entities.slice(0,2).map(function(e){return '<span style="font-size:9px;color:var(--muted)">'+esc(e.type)+'</span>';}).join(' ')+'</div>':'')+
+        '</div>';
+    }).join('');
+    const confPct = Math.round(seg.confidence*100);
+    const lvl = seg.confidenceLevel||'LOW';
+    return '<div class="segment-group" id="seg-group-'+i+'">'+
+      '<div class="segment-header" onclick="toggleSegment('+i+')">'+
+        '<div class="segment-num" style="background:'+color+'">'+icon+'</div>'+
+        '<div>'+
+          '<div class="segment-title">'+esc(seg.category)+'</div>'+
+          '<div class="segment-pages-label">Pages '+seg.startPage+'&ndash;'+seg.endPage+' &middot; '+seg.pageCount+' page'+(seg.pageCount>1?'s':'')+'</div>'+
+        '</div>'+
+        '<div style="margin-left:auto;display:flex;align-items:center;gap:10px">'+
+          '<span class="conf-badge '+(seg.confidence>=0.5?'conf-high':seg.confidence>=0.25?'conf-mid':'conf-low')+'">'+confPct+'%</span>'+
+          '<span class="conf-level-pill '+(lvl==='HIGH'?'clp-high':lvl==='MEDIUM'?'clp-medium':'clp-low')+'" style="font-size:10px">'+lvl+'</span>'+
+          '<span class="seg-toggle" id="seg-toggle-'+i+'">&#x25BC;</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="segment-body" id="seg-body-'+i+'">'+
+        (entHtml?'<div style="margin-bottom:10px"><strong style="font-size:11px;color:var(--muted);text-transform:uppercase">Entities:</strong><div style="margin-top:4px">'+entHtml+'</div></div>':'')+
+        (sigHtml?'<div style="margin-bottom:10px"><strong style="font-size:11px;color:var(--muted);text-transform:uppercase">Signals:</strong><div class="phrase-chips" style="margin-top:4px">'+sigHtml+'</div></div>':'')+
+        (seg.snippet?'<div style="margin-bottom:10px"><strong style="font-size:11px;color:var(--muted);text-transform:uppercase">Text preview:</strong><div style="margin-top:4px;font-size:12px;color:var(--muted);background:var(--bg2);padding:8px;border-radius:6px;white-space:pre-wrap;max-height:80px;overflow-y:auto">'+esc(seg.snippet)+'</div></div>':'')+
+        '<div><strong style="font-size:11px;color:var(--muted);text-transform:uppercase">Pages:</strong><div class="page-detail-grid">'+pageCards+'</div></div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function toggleSegment(idx){
+  const body=document.getElementById('seg-body-'+idx);
+  const toggle=document.getElementById('seg-toggle-'+idx);
+  const open=body.classList.contains('open');
+  body.classList.toggle('open',!open);
+  if(toggle) toggle.classList.toggle('open',!open);
+}
+
+function highlightSegment(pageNum){
+  if(!multiData) return;
+  const segs=multiData.segments||[];
+  const seg=segs.find(function(s){return pageNum>=s.startPage&&pageNum<=s.endPage;});
+  if(!seg) return;
+  const idx=seg.segmentIndex;
+  const body=document.getElementById('seg-body-'+idx);
+  const toggle=document.getElementById('seg-toggle-'+idx);
+  if(body&&!body.classList.contains('open')){body.classList.add('open');if(toggle)toggle.classList.add('open');}
+  document.getElementById('seg-group-'+idx).scrollIntoView({behavior:'smooth',block:'nearest'});
+  document.querySelectorAll('.page-block').forEach(function(el){
+    const pn=parseInt(el.querySelector('.pb-num').textContent,10);
+    if(pn>=seg.startPage&&pn<=seg.endPage) el.classList.add('selected');
+    else el.classList.remove('selected');
+  });
+}
+
+function pageIcon(cat, scanned){
+  if(scanned) return '&#x1F5BC;';
+  const icons={
+    'passport':'&#x1F6C2;','banking-statement':'&#x1F4B3;','w2-form':'&#x1F4CB;',
+    'tax-return':'&#x1F4CA;','kyc-document':'&#x1F464;','loan-application':'&#x1F3E6;',
+    'account-opening':'&#x1F4B0;','mortgage-application':'&#x1F3E0;',
+    'investment-statement':'&#x1F4C8;','government-id':'&#x1F4CF;',
+    'unclassified':'&#x2753;','unknown':'&#x2753;'
+  };
+  return icons[cat]||'&#x1F4C4;';
+}
+
+// ===================== Init =====================
+loadSidebarStats();
+loadHistory();
+</script>
+</body>
+</html>

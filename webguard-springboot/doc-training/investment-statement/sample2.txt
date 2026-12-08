@@ -1,0 +1,33 @@
+CHARLES SCHWAB — INVESTMENT ACCOUNT STATEMENT
+Account Number: 9876-543210
+Statement Period: October 1-31, 2026
+
+Portfolio Summary:
+Beginning Total Value:  $142,500.00
+Ending Total Value:     $148,320.75
+Change in Value:          $5,820.75
+Unrealized Gains:        $22,100.00
+Realized Gains (YTD):    $3,450.00
+Dividends Received:         $310.00
+Dividend Reinvestment Plan: Enrolled
+
+Holdings:
+SPY   SPDR S&P 500 ETF       80 shares  $450.00  Market Value: $36,000.00  Cost Basis: $30,000.00
+QQQ   Invesco QQQ Trust       20 shares  $380.00  Market Value:  $7,600.00  Cost Basis:  $6,000.00
+GLD   SPDR Gold Shares        30 shares  $175.00  Market Value:  $5,250.00  Cost Basis:  $4,800.00
+IBM   IBM Corporation         40 shares  $145.00  Market Value:  $5,800.00  Cost Basis:  $5,000.00
+
+Asset Allocation:
+Equities:    78%
+Fixed Income: 12%
+Commodities:  5%
+Cash:         5%
+
+Total Account Value: $148,320.75
+Equity Holdings: $54,650.00
+Fixed Income (Bonds): $17,776.49
+Cash and Equivalents: $7,416.04
+Mutual Funds held: $68,478.22
+
+This investment portfolio statement is for informational purposes.
+Cost basis and market value shown for securities held in this account.

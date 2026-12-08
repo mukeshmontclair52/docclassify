@@ -1,0 +1,30 @@
+KYC CUSTOMER DUE DILIGENCE REPORT
+Anti-Money Laundering AML Compliance
+Customer Reference: KYC-2024-00892
+Customer Type: Individual
+Legal Name: Priya Patel
+Alias Names: None
+Date of Birth: March 8 1990
+Nationality: Indian American
+Tax Identification Number: XXX-XX-4321
+Primary ID: Driver License State of New Jersey
+Secondary ID: Utility Bill Dated Within 90 Days
+Residential Address: 456 Oak Lane Princeton NJ 08540
+Mailing Address: Same as Residential
+Phone Number: 609-XXX-XXXX
+Email Verified: Yes
+Occupation: Financial Analyst
+Company: Capital Investments LLC
+Business Nature: Investment Advisory Services
+Monthly Transaction Volume: $15,000
+Expected Transaction Type: Wire Transfers Domestic International
+Beneficial Owner: Self
+Ultimate Beneficial Owner: Self
+Enhanced Due Diligence Required: No
+Sanctions Screening: Clear
+PEP Screening: Clear
+Adverse Media Check: Clear
+Risk Classification: Medium
+KYC Status: Approved
+Review Date: 2024-06-15
+Next Review Due: 2025-06-15

@@ -1,0 +1,29 @@
+BROKERAGE ACCOUNT STATEMENT
+Fidelity Investments
+Account: 123-456789
+Statement Period: September 1-30, 2026
+
+Portfolio Summary:
+Beginning Total Value: $278,951.90
+Ending Total Value: $276,673.21
+Change in Value: -$2,278.69
+Unrealized Gains: $15,432.00
+Realized Gains: $1,200.00
+Dividends Received: $450.00
+Dividend Reinvestment: Yes
+
+Holdings:
+AAPL  Apple Inc               50 shares  $178.50  Market Value: $8,925.00   Cost Basis: $7,500.00
+MSFT  Microsoft Corp          30 shares  $415.00  Market Value: $12,450.00  Cost Basis: $9,000.00
+VTI   Vanguard Total Stock   100 shares  $240.00  Market Value: $24,000.00  Cost Basis: $20,000.00
+BND   Vanguard Bond Index     50 shares   $74.50  Market Value:  $3,725.00  Cost Basis: $3,800.00
+AMZN  Amazon.com Inc          10 shares  $185.00  Market Value:  $1,850.00  Cost Basis: $1,200.00
+
+Asset Allocation:
+Equities (Stocks/ETF): 85%
+Fixed Income (Bonds):  10%
+Cash:                   5%
+
+Investment Portfolio Market Value: $276,673.21
+Mutual Funds: $0.00
+Securities held in this brokerage account are protected by SIPC up to $500,000.

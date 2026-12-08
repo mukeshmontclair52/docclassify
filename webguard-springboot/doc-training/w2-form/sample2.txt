@@ -1,0 +1,19 @@
+W-2 Wage and Tax Statement Copy B To Be Filed With Employee Federal Tax Return
+Tax Year 2023
+Employee SSN: XXX-XX-9999
+EIN Employer Identification Number: XX-9876543
+Employer: Global Tech Inc 500 Innovation Blvd San Francisco CA 94105
+Employee: Maria Garcia 789 Sunset Drive Los Angeles CA 90001
+Box 1 Total Wages Compensation: 95000.00
+Box 2 Federal Income Tax Withheld: 19500.00
+Box 3 Social Security Wages: 95000.00
+Box 4 Social Security Tax Withheld: 5890.00
+Box 5 Medicare Wages: 95000.00
+Box 6 Medicare Tax Withheld: 1377.50
+Box 10 Dependent Care Benefits: 2500.00
+Box 12a Code W Health Savings Account: 1500.00
+Box 12b Code DD Cost Employer-Sponsored Health Coverage: 4200.00
+Box 13 Retirement Plan: Yes
+Box 15 State CA
+Box 16 State Wages: 95000.00
+Box 17 California State Income Tax Withheld: 7250.00

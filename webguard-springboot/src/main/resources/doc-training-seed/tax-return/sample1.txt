@@ -1,0 +1,25 @@
+U.S. INDIVIDUAL INCOME TAX RETURN Form 1040
+Filing Status: Married Filing Jointly
+Tax Year: 2023
+Taxpayer Name: Robert Johnson
+SSN: XXX-XX-3456
+Spouse Name: Mary Johnson
+Spouse SSN: XXX-XX-7890
+Address: 789 Oak Street Springfield IL 62701
+Wages salaries tips W-2: $120,000
+Interest income: $450
+Dividend income: $1,200
+Capital gains: $3,500
+Other income: $0
+Adjusted Gross Income: $125,150
+Standard Deduction: $27,700
+Qualified Business Income Deduction: $0
+Taxable Income: $97,450
+Tax: $15,422
+Child Tax Credit: $2,000
+Total Credits: $2,000
+Other taxes Self Employment: $0
+Total Tax: $13,422
+Federal Tax Withheld: $14,000
+Refund Amount: $578
+Direct Deposit Account: Checking

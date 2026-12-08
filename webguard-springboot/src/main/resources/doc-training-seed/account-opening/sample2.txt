@@ -1,0 +1,34 @@
+BUSINESS CHECKING ACCOUNT APPLICATION
+Account Type: Business Checking - Commercial Plus
+Application Date: March 10 2024
+Business Information:
+Legal Business Name: Sunrise Bakery LLC
+DBA Doing Business As: Sunrise Bakery
+Business Type: Limited Liability Company
+State of Formation: California
+EIN Employer Identification Number: XX-1234567
+Date Established: 2020-05-15
+Industry: Food and Beverage Retail
+Annual Revenue: $450,000
+Number of Employees: 8
+Business Address: 2200 Market Street San Francisco CA 94114
+Phone: 415-555-3210
+Website: www.sunrisebakery.com
+Primary Contact: Chen Wei Owner
+SSN of Owner: XXX-XX-7654
+Ownership Percentage: 100%
+Personal ID: California Driver License
+Initial Deposit: $5,000
+Funding Source: Personal Transfer
+Requested Services:
+  Business Debit Card: Yes
+  Online Business Banking: Yes
+  ACH Payment Services: Yes
+  Wire Transfer Services: Yes
+  Business Credit Card: Applied Separately
+  Merchant Services: Yes
+Authorized Signers: Chen Wei
+Expected Monthly Deposits: $45,000
+Expected Monthly Withdrawals: $38,000
+Branch: Mission District Branch
+Account Manager: Bank Officer

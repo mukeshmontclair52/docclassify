@@ -1,0 +1,39 @@
+HOME LOAN APPLICATION — REFINANCE
+Lender: First National Mortgage Bank
+Application Date: March 10, 2026
+Loan Amount: $320,000
+Loan Purpose: Refinance
+Property Type: Condominium
+Property Address: 100 Lakeview Drive, Unit 4B, Austin, TX 78701
+Current Appraised Value: $400,000
+Loan-to-Value Ratio: 80%
+Down Payment / Equity: $80,000
+
+Primary Borrower:
+Name: Sarah Williams
+SSN: XXX-XX-9876
+Date of Birth: June 12, 1979
+Phone: (512) 555-0199
+Email: sarah.w@email.com
+
+Employment & Income:
+Employer: Austin City Government
+Employment Status: Full-Time
+Annual Income: $95,000
+Monthly Gross Income: $7,916.67
+Years at Current Job: 12
+
+Loan Details:
+Interest Rate: 5.90% Adjustable Rate (ARM 5/1)
+Loan Term: 15 years
+Estimated Monthly Payment: $2,689.00
+Escrow Required: Yes
+
+Insurance Requirements:
+Homeowners Insurance: $900/year
+Property Tax (annual): $4,200
+Title Insurance: Required
+Flood Insurance: N/A
+
+Deed of Trust registered in Travis County, Texas.
+Appraisal value confirmed by licensed appraiser on 05 March 2026.

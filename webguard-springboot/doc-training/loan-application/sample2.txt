@@ -1,0 +1,41 @@
+MORTGAGE LOAN APPLICATION FORM 1003
+Uniform Residential Loan Application
+Application Type: Purchase
+Loan Program: 30-Year Fixed Conventional
+Loan Amount: $350,000
+Interest Rate: 6.75%
+Property Address: 789 Maple Drive Austin TX 78701
+Property Type: Single Family Residence
+Property Use: Primary Residence
+Borrower Information:
+Name: David Lee
+SSN: XXX-XX-6543
+Date of Birth: July 4 1982
+Marital Status: Married
+Phone: 512-555-7890
+Email: david.lee@email.com
+Current Address: 100 Elm Street Austin TX 78702
+Years at Address: 3
+Employment:
+Employer Name: Austin Tech Solutions
+Position: Senior Developer
+Start Date: 2018-03-01
+Monthly Base Salary: $12,000
+Bonus Income Annual: $15,000
+Co-Borrower Name: Lisa Lee
+Co-Borrower SSN: XXX-XX-8765
+Co-Borrower Income: $8,500 monthly
+Assets:
+Checking Account: $45,000
+Savings Account: $80,000
+401k Retirement: $120,000
+Liabilities:
+Car Loan Balance: $18,000
+Student Loan Balance: $22,000
+Credit Card Debt: $5,500
+Credit Score Borrower: 760
+Credit Score Co-Borrower: 745
+Down Payment: $70,000
+Down Payment Source: Personal Savings
+LTV Loan to Value: 83%
+PMI Required: Yes

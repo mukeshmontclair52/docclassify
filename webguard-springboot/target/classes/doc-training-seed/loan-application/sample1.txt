@@ -1,0 +1,27 @@
+PERSONAL LOAN APPLICATION
+Application Date: January 15 2024
+Loan Amount Requested: $25,000
+Loan Purpose: Home Improvement
+Loan Term: 60 months
+Applicant Information:
+Full Name: Jane Smith
+SSN: XXX-XX-9876
+Date of Birth: March 20 1988
+Email: jane.smith@email.com
+Phone: 555-123-4567
+Employment Status: Full-Time Employed
+Employer: City Hospital
+Monthly Gross Income: $6,500
+Employment Duration: 5 years
+Credit Score: 720
+Monthly Expenses:
+  Rent/Mortgage: $1,500
+  Car Payment: $350
+  Credit Card Minimum: $150
+  Other Loans: $200
+Total Monthly Debt: $2,200
+Debt-to-Income Ratio: 33.8%
+Collateral: Unsecured
+Co-Applicant: None
+References provided: Yes
+Authorized Credit Check: Yes

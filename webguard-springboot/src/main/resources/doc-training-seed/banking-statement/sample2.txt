@@ -1,0 +1,22 @@
+QUARTERLY BANK ACCOUNT STATEMENT
+Bank Name: First National Bank
+Account Holder: Jane Doe
+Account Type: Savings Account
+Account Number: XXXX-XXXX-5678
+Statement Period: October 1 - December 31
+Beginning Balance: $12,450.00
+Transaction History:
+  10/03 Mobile Deposit Check $1,200.00
+  10/14 Debit Card Purchase Target $67.89
+  10/22 Wire Transfer Outgoing $2,000.00
+  11/01 Direct Deposit Employer $4,500.00
+  11/15 ATM Withdrawal First National $300.00
+  11/28 Bill Payment Insurance Premium $450.00
+  12/05 Direct Deposit Employer $4,500.00
+  12/18 Check Cleared #2001 $850.00
+  12/27 Interest Credit $28.75
+Ending Balance: $19,010.86
+Total Deposits: $6,228.75
+Total Withdrawals: $3,667.89
+Year-to-Date Interest: $112.45
+Overdraft Occurrences: 0

@@ -1,0 +1,17 @@
+UNITED STATES OF AMERICA
+PASSPORT
+Type: P
+Country Code: USA
+Surname: DOE
+Given Names: JOHN MICHAEL
+Nationality: United States of America
+Date of Birth: 15 JAN 1985
+Place of Birth: NEW YORK, USA
+Sex: M
+Date of Issue: 20 MAR 2020
+Date of Expiry: 19 MAR 2030
+Passport No: A12345678
+Personal No: 123456789
+Authority: U.S. DEPARTMENT OF STATE
+P<USADOE<<JOHN<MICHAEL<<<<<<<<<<<<<<<<<<<<<
+A123456781USA8501154M3003196<<<<<<<<<<<<<<<6

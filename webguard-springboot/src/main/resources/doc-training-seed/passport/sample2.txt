@@ -1,0 +1,17 @@
+REPUBLIC OF INDIA
+PASSPORT
+Type: P
+Country Code: IND
+Surname: SHARMA
+Given Names: RAHUL
+Nationality: Indian
+Date of Birth: 10 JUN 1990
+Place of Birth: MUMBAI, INDIA
+Sex: M
+Date of Issue: 15 APR 2019
+Date of Expiry: 14 APR 2029
+Passport No: J1234567
+Personal No: 987654321
+Authority: PASSPORT SEVA KENDRA
+P<INDSHARMA<<RAHUL<<<<<<<<<<<<<<<<<<<<<<<<<
+J12345671IND9006101M2904146<<<<<<<<<<<<<<<8

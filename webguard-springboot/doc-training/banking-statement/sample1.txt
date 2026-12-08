@@ -1,0 +1,17 @@
+MONTHLY BANK STATEMENT
+Account Number: XXXX-XXXX-1234
+Statement Period: January 1 - January 31
+Opening Balance: $5,234.50
+Deposits and Credits:
+  01/05 Direct Deposit Payroll ABC Corp $3,500.00
+  01/15 Transfer from Savings $500.00
+Withdrawals and Debits:
+  01/02 POS Purchase Walmart $45.23
+  01/08 Online Bill Payment Electric Utility $123.45
+  01/10 ATM Withdrawal $200.00
+  01/20 Check #1045 Rent Payment $1,200.00
+Closing Balance: $7,665.82
+Minimum Balance: $1,000.00
+Average Daily Balance: $6,200.14
+Service Charges: $0.00
+Interest Earned: $3.45

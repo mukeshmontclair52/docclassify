@@ -1,0 +1,20 @@
+KNOW YOUR CUSTOMER KYC VERIFICATION FORM
+Customer Identification Program
+Full Legal Name: John Michael Doe
+Date of Birth: January 15 1985
+Social Security Number: XXX-XX-5678
+Government Issued ID Type: Passport
+ID Number: XXXXXXX
+ID Expiry Date: December 2028
+Issuing Country: United States
+Current Address: 123 Main Street Anytown NY 10001
+Proof of Address Document: Utility Bill
+Occupation: Software Engineer
+Employer: Tech Corporation
+Annual Income: $95,000
+Source of Funds: Employment Salary
+Politically Exposed Person: No
+Risk Rating: Low
+AML Check Status: Passed
+Verification Date: 2024-01-15
+Verified By: Compliance Officer
